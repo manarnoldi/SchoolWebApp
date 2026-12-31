@@ -25,22 +25,15 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label mb-0" style="font-size:0.8rem;">Session</label>
-                                    <select class="form-select form-select-sm" [(ngModel)]="formSessionId" [disabled]="!formYearId">
-                                        <option [ngValue]="null">-- All --</option>
-                                        <option [ngValue]="s.id" *ngFor="let s of formSessions">{{ s.sessionName }}</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="row g-1 mt-1">
-                                <div class="col-md-4">
                                     <label class="form-label mb-0" style="font-size:0.8rem;">Class <span class="requiredField">*</span></label>
                                     <select class="form-select form-select-sm" [(ngModel)]="formClassId" (ngModelChange)="onFormClassChange()" [disabled]="!formYearId">
                                         <option [ngValue]="null" hidden disabled>Select class</option>
                                         <option [ngValue]="c.id" *ngFor="let c of schoolClasses">{{ c.learningLevel?.name }}{{ c.schoolStream?.name ? ' - ' + c.schoolStream.name : '' }}</option>
                                     </select>
                                 </div>
-                                <div class="col-md-8">
+                            </div>
+                            <div class="row g-1 mt-1">
+                                <div class="col-12">
                                     <label class="form-label mb-0" style="font-size:0.8rem;">Student <span class="requiredField">*</span></label>
                                     <ng-select
                                         [items]="students"
@@ -60,13 +53,19 @@
 
                         <!-- Step 2: Payment details -->
                         <div class="border border-success rounded p-2">
-                            <h6 class="text-success mb-2"><i class="fas fa-money-bill-wave me-1"></i> Payment Details</h6>
+                            <div class="d-flex justify-content-between">
+                                <h6 class="text-success mb-2"><i class="fas fa-money-bill-wave me-1"></i> Payment Details</h6>
+                                <small *ngIf="item.studentId && invoicesLoaded">
+                                    <span *ngIf="studentInvoices.length; else nothingOwed">Owes <b class="text-danger">{{ totalOwed() | number:'1.2-2' }}</b> on {{ studentInvoices.length }} invoice{{ studentInvoices.length === 1 ? '' : 's' }}</span>
+                                    <ng-template #nothingOwed><span class="text-muted">No unpaid invoices</span></ng-template>
+                                </small>
+                            </div>
                             <div class="row g-1">
                                 <div class="col-md-4">
                                     <label class="form-label mb-0" style="font-size:0.8rem;">Apply to Invoice</label>
                                     <select class="form-select form-select-sm" [(ngModel)]="item.studentInvoiceId" (ngModelChange)="onInvoiceChange()" [disabled]="!item.studentId">
                                         <option [ngValue]="null">-- Unallocated --</option>
-                                        <option [ngValue]="inv.id" *ngFor="let inv of studentInvoices">{{ inv.invoiceNumber }} (Bal: {{ inv.balance | number:'1.2-2' }})</option>
+                                        <option [ngValue]="inv.id" *ngFor="let inv of studentInvoices">{{ inv.invoiceNumber }} - {{ inv.sessionName ? inv.sessionName + ' ' : '' }}{{ inv.academicYearName }} (Bal: {{ inv.balance | number:'1.2-2' }})</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2">
@@ -321,7 +320,7 @@
             </div>
             <div class="col">
                 <label class="form-label mb-0" style="font-size:0.75rem;">Student</label>
-                <input class="form-control form-control-sm" [(ngModel)]="filterStudentSearch" placeholder="Name / Adm No" />
+                <input class="form-control form-control-sm" [(ngModel)]="filterStudentSearch" placeholder="Name / Adm No" title="Looks in every year and term" />
             </div>
             <div class="col">
                 <label class="form-label mb-0" style="font-size:0.75rem;">Paid by</label>

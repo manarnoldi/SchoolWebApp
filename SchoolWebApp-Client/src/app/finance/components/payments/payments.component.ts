@@ -3,7 +3,7 @@ import {BreadCrumb} from '@/core/models/bread-crumb';
 import {ToastrService} from 'ngx-toastr';
 import {forkJoin} from 'rxjs';
 import Swal from 'sweetalert2';
-import {Payment, PaymentMethod, PaymentType, StudentInvoice, StudentInvoiceItem} from '@/finance/models/finance-models';
+import {InvoiceStatus, Payment, PaymentMethod, PaymentType, StudentInvoice, StudentInvoiceItem} from '@/finance/models/finance-models';
 import {Account, AccountType} from '@/finance/models/account';
 import {AccountService, PaymentService, StudentInvoiceService} from '@/finance/services/finance-services';
 import {StudentDetailsService} from '@/students/services/student-details.service';
@@ -36,10 +36,11 @@ export class PaymentsComponent implements OnInit {
     payments: Payment[] = [];
     academicYears: any[] = [];
     allSessions: any[] = [];
-    formSessions: any[] = [];
     schoolClasses: any[] = [];
     students: any[] = [];
     studentInvoices: StudentInvoice[] = [];
+    // The student's invoices have come back, so "no unpaid invoices" can be said for sure.
+    invoicesLoaded = false;
     bankAccounts: Account[] = [];
     item: Payment = new Payment();
     showForm = false;
@@ -48,7 +49,6 @@ export class PaymentsComponent implements OnInit {
     itemAllocations: {invoiceItemId: number, feeCategoryName: string, amount: number, balance: number, allocation: number}[] = [];
 
     formYearId: any = null;
-    formSessionId: any = null;
     formClassId: any = null;
 
     filterStudentSearch: string = '';
@@ -200,11 +200,12 @@ export class PaymentsComponent implements OnInit {
         });
     }
 
-    load = () => {
+    load = (then?: () => void) => {
         this.svc.get('/payments').subscribe({
             next: (p) => {
                 this.payments = p.sort((a, b) => new Date(b.paymentDate as any).getTime() - new Date(a.paymentDate as any).getTime());
                 this.loadApprovals();
+                then?.();
             },
             error: (err) => this.toastr.error(err.error)
         });
@@ -271,14 +272,41 @@ export class PaymentsComponent implements OnInit {
     // The sponsors among the payments loaded, for the Paid by filter.
     sponsorNames = (): string[] => [...new Set(this.payments.map((p) => p.sponsorName).filter((n): n is string => !!n))].sort();
 
+    // The days of the year or term picked. A term runs to the day before the next one, the last to the end of the
+    // year, and the first from its start - as the accounts count them - so holidays belong to a term too. Given as
+    // the first day and the day after the last.
+    private filterDays(): [string, string] | null {
+        let day = (d: any, plus = 0) => {
+            let date = new Date(d);
+            return formatDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + plus), 'yyyy-MM-dd', 'en');
+        };
+        let year = this.academicYears.find((y: any) => y.id == this.filterYearId);
+        if (!year) return null;
+        if (this.filterSessionId == null) return [day(year.startDate), day(year.endDate, 1)];
+        let terms = this.allSessions.filter((s: any) => s.academicYearId == year.id)
+            .sort((a: any, b: any) => day(a.startDate).localeCompare(day(b.startDate)));
+        let i = terms.findIndex((s: any) => s.id == this.filterSessionId);
+        if (i < 0) return null;
+        let next = terms[i + 1];
+        return [i === 0 ? day(year.startDate) : day(terms[i].startDate), next ? day(next.startDate) : day(year.endDate, 1)];
+    }
+
     filtered = (): Payment[] => {
+        let searching = !!this.filterStudentSearch.trim();
+        let days = this.filterDays();
         return this.payments.filter((p) => {
+            // The term's payments: those on its invoices, and those made in it - an old balance paid now is money
+            // received now. A search looks in every year and term.
             let inv = p.studentInvoiceId ? this.invoiceMap.get(+p.studentInvoiceId) : null;
-            if (this.filterYearId != null && inv && inv.academicYearId != this.filterYearId) return false;
-            if (this.filterSessionId != null && inv && inv.sessionId != this.filterSessionId) return false;
+            let paid = formatDate(p.paymentDate as any, 'yyyy-MM-dd', 'en');
+            let paidThen = !!days && paid >= days[0] && paid < days[1];
+            if (!searching && !paidThen) {
+                if (this.filterYearId != null && inv && inv.academicYearId != this.filterYearId) return false;
+                if (this.filterSessionId != null && inv && inv.sessionId != this.filterSessionId) return false;
+            }
             if (this.filterClassId != null && !this.filterClassStudentIds.has(+p.studentId!)) return false;
             if (this.filterStudentSearch) {
-                let q = this.filterStudentSearch.toLowerCase();
+                let q = this.filterStudentSearch.trim().toLowerCase();
                 let name = (p.studentName || '').toLowerCase();
                 let upi = (p.studentUPI || '').toLowerCase();
                 if (!name.includes(q) && !upi.includes(q)) return false;
@@ -317,9 +345,7 @@ export class PaymentsComponent implements OnInit {
     addNew = () => {
         this.item = new Payment({paymentDate: formatDate(new Date(), 'yyyy-MM-dd', 'en'), paymentMethod: PaymentMethod.Cash});
         this.formYearId = null;
-        this.formSessionId = null;
         this.formClassId = null;
-        this.formSessions = [];
         this.schoolClasses = [];
         this.students = [];
         this.studentInvoices = [];
@@ -329,15 +355,11 @@ export class PaymentsComponent implements OnInit {
     };
 
     onFormYearChange = () => {
-        this.formSessionId = null;
         this.formClassId = null;
         this.schoolClasses = [];
         this.students = [];
         this.item.studentId = undefined;
         this.studentInvoices = [];
-        this.formSessions = this.formYearId
-            ? this.allSessions.filter((s: any) => s.academicYearId == this.formYearId)
-            : [];
         if (this.formYearId) {
             this.classSvc.get(`/schoolClasses/byAcademicYearId/${this.formYearId}`).subscribe({
                 next: (classes: any) => this.schoolClasses = classes,
@@ -369,21 +391,28 @@ export class PaymentsComponent implements OnInit {
     onStudentChange = () => {
         this.item.studentInvoiceId = null;
         this.studentInvoices = [];
+        this.invoicesLoaded = false;
         this.selectedInvoice = null;
         this.itemAllocations = [];
         if (!this.item.studentId) return;
-        // Filter invoices by session if selected
-        this.invoiceSvc.get('/studentInvoices/byStudentId/' + this.item.studentId).subscribe({
+        // Everything the student owes, whatever term it is from, oldest first - and the oldest
+        // picked, so arrears are cleared first and a payment is not left unallocated by oversight.
+        let studentId = this.item.studentId;
+        this.invoiceSvc.get('/studentInvoices/byStudentId/' + studentId).subscribe({
             next: (invs) => {
-                this.studentInvoices = invs.filter((i) => {
-                    if ((i.balance || 0) <= 0) return false;
-                    if (this.formSessionId && i.sessionId != this.formSessionId) return false;
-                    return true;
-                });
+                if (this.item.studentId !== studentId) return;
+                this.studentInvoices = invs
+                    .filter((i) => (i.balance || 0) > 0 && i.status !== InvoiceStatus.Cancelled)
+                    .sort((a, b) => new Date(a.invoiceDate as any).getTime() - new Date(b.invoiceDate as any).getTime());
+                this.invoicesLoaded = true;
+                this.item.studentInvoiceId = this.studentInvoices[0]?.id ?? null;
+                this.onInvoiceChange();
             },
             error: () => {}
         });
     };
+
+    totalOwed = (): number => this.studentInvoices.reduce((s, i) => s + (+i.balance! || 0), 0);
 
     onInvoiceChange = () => {
         this.selectedInvoice = null;
@@ -461,7 +490,17 @@ export class PaymentsComponent implements OnInit {
                 .map((a) => ({InvoiceItemId: a.invoiceItemId, Amount: +a.allocation}));
         }
         this.svc.create('/payments', new Payment(payload)).subscribe({
-            next: () => { this.toastr.success('Payment recorded.'); this.showForm = false; this.load(); },
+            next: (saved: any) => {
+                this.toastr.success('Payment recorded.');
+                this.showForm = false;
+                this.load(() => {
+                    // Never leave the clerk wondering whether it was saved: if the filters hide it, show the student's.
+                    if (saved?.id && !this.filtered().some((p) => +p.id === +saved.id)) {
+                        this.clearFilters();
+                        this.filterStudentSearch = saved.studentUPI || this.payments.find((p) => +p.id === +saved.id)?.studentUPI || '';
+                    }
+                });
+            },
             error: (err) => this.toastr.error(err.error?.message || 'Error.')
         });
     };
