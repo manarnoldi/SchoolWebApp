@@ -54,6 +54,14 @@ body {
     min-height: 100vh;
 }
 
+// Each section page (app-school, app-staff ...) is a .wrapper, and a component is
+// inline unless told otherwise. The side menu is positioned inside it, and inside an
+// inline wrapper its height came out as 0 once the dashboard had set layout-fixed:
+// the menu vanished until a refresh.
+app-root > .wrapper {
+    display: block;
+}
+
 .content-wrapper {
     min-height: calc(
         100vh - 57px - 30px
