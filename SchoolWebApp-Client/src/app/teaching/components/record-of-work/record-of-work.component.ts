@@ -42,7 +42,7 @@ export class RecordOfWorkComponent implements OnInit {
         {link: ['/'], title: 'Dashboard'},
         {link: ['/teaching/record-of-work'], title: 'Record of Work'}
     ];
-    dashboardTitle = 'Teaching Management: Record of Work';
+    dashboardTitle = 'Teaching: Record of Work';
 
     context: TeachingContext | null = null;
     record: RecordOfWork | null = null;

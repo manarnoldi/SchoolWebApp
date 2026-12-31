@@ -51,7 +51,7 @@ namespace SchoolWebApp.API.Services.TeachingDocuments
 
         /// <summary>
         /// The allocations teaching documents are kept for: both the subject and the class's learning level
-        /// require them (Subjects and Learning Levels settings). The rest stay out of Teaching Management.
+        /// require them (Subjects and Learning Levels settings). The rest stay out of the Teaching pages.
         /// </summary>
         public static IQueryable<SchoolWebApp.Core.Entities.Staff.StaffSubject> NeedingDocuments(IQueryable<SchoolWebApp.Core.Entities.Staff.StaffSubject> q) =>
             q.Where(a => a.Subject!.RequiresTeachingDocuments && a.SchoolClass!.LearningLevel!.RequiresTeachingDocuments);

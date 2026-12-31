@@ -113,7 +113,7 @@
     <img src="assets/img/shule-nova-logo.png" alt="ShuleNova">
     <h1>Administrator Guide</h1>
     <div class="sub">Setting up and running ShuleNova for your school</div>
-    <div class="meta">Kodetek Investment Limited &middot; November 2026</div>
+    <div class="meta">Kodetek Investment Limited &middot; December 2026</div>
   </div>
   <div class="content">
     <div class="toc-wrap">
@@ -184,7 +184,7 @@
 <h2 class="sub" id="aint-licence">The Licence</h2>
 <p>ShuleNova is sold as a core system plus paid modules. The <strong>core</strong> (dashboard, school, students, staff, settings, reports and security) is always included. The paid modules are:</p>
 <ul>
-  <li><strong>Academics</strong> (with Teaching Management): assessments, exams, report forms, schemes of work, lesson plans and records of work.</li>
+  <li><strong>Academics</strong> (with Teaching): assessments, exams, report forms, schemes of work, lesson plans and records of work.</li>
   <li><strong>Finance</strong>: budgets, fees, invoices, payments, sponsors, expenses and accounts.</li>
   <li><strong>Payroll</strong>: salaries, loans, payroll processing and payslips.</li>
   <li><strong>Elections</strong>: student elections, polling stations and results.</li>
@@ -414,12 +414,12 @@
   <li>Tick or untick pages. The box on a group's dark bar ticks or unticks the whole group; <span class="ui">All</span> and <span class="ui">None</span> do the whole list.</li>
   <li>Click <span class="ui">Save</span>. ShuleNova says how many pages will be added and removed; confirm.</li>
 </ol>
-<figure class="shot"><img src="assets/guide/asec-menu-permissions.png" alt="Menu permissions for a role"><figcaption>The HeadOfDepartment role: the teaching documents card and the Teaching Management pages</figcaption></figure>
+<figure class="shot"><img src="assets/guide/asec-menu-permissions.png" alt="Menu permissions for a role"><figcaption>The HeadOfDepartment role: the teaching documents card and the Teaching pages</figcaption></figure>
 <p>Users see the change the next time they sign in or refresh the page.</p>
 <h3>What else is on the list</h3>
 <ul>
   <li><strong>Dashboard cards</strong>: under Dashboard, each dashboard card (class exam performance, fees, CBE assessments, teaching documents, payroll, elections, messages) is a permission of its own, so the fees card can go to the bursar and not to teachers.</li>
-  <li><strong>Permission flags</strong>: some entries are not pages but extra rights.<!--module:Academics--> <span class="ui">Student Assessments (Admin)</span> lets a role enter assessment marks for any teacher, class and subject, not only the role holder's own allocations. <span class="ui">Whole-school Access (Admin)</span> under Teaching Management lets a role see and open every teacher's schemes of work, lesson plans and records of work (heads of department see their own departments without it).<!--/module:Academics--> Tick them only for the roles that need them.</li>
+  <li><strong>Permission flags</strong>: some entries are not pages but extra rights.<!--module:Academics--> <span class="ui">Student Assessments (Admin)</span> lets a role enter assessment marks for any teacher, class and subject, not only the role holder's own allocations. <span class="ui">Whole-school Access (Admin)</span> under Teaching lets a role see and open every teacher's schemes of work, lesson plans and records of work (heads of department see their own departments without it).<!--/module:Academics--> Tick them only for the roles that need them.</li>
   <li><strong>Settings and set-up pages</strong>: saving on a set-up page (school details, years, terms, dropdowns, global settings) is accepted only from a role that holds that page.</li>
   <li>Only the modules your licence includes are listed.</li>
 </ul>
@@ -476,7 +476,7 @@
   <!--module:Finance--><tr><td>Finance Settings</td><td>The accounting period (termly or yearly), how payments are spread over invoice items, automatic journal posting, the payroll journal, and the default accounts (debtors, cash, PAYE and the rest). See the Finance chapter.</td></tr><!--/module:Finance-->
   <!--module:Payroll--><tr><td>Payroll Settings</td><td>The school's KRA PIN for payslips, and how net pay is rounded. See the Payroll chapter.</td></tr><!--/module:Payroll-->
   <!--module:Communications--><tr><td>Communications Settings</td><td>Where parents' phone numbers and emails for messages come from: the parent record, the learner record, or the parent and then the learner. See the Communications chapter.</td></tr><!--/module:Communications-->
-  <!--module:Academics--><tr><td>Teaching Management Settings</td><td>When schemes of work and lesson plans fall due, for the tracker's "overdue" marking.</td></tr>
+  <!--module:Academics--><tr><td>Teaching Settings</td><td>When schemes of work and lesson plans fall due, for the tracker's "overdue" marking.</td></tr>
   <tr><td>Grading System Settings</td><td>The 4-point or 8-point grading for exams, assessments, values and co-curricular scores; ranking; how totals and means are worked out; broadsheet columns; and per-level overrides. See the Academics Set-up chapter.</td></tr>
   <tr><td>Report Form Settings</td><td>What the report form shows: marks or grades, the values, co-curricular, responsibilities and community service sections, position, term dates and the title wording.</td></tr><!--/module:Academics-->
   <!--module:Elections--><tr><td>Elections Settings</td><td>The defaults for new elections: the voter register (frozen or live), how often the results screen refreshes, and the order of names on the ballot.</td></tr><!--/module:Elections-->
@@ -616,7 +616,7 @@
   <tr><td>Community Service Activities</td><td>The community service learning activities.</td><td>Academics &gt; Learner Development &gt; Community Service.</td></tr>
 </table>
 <div class="callout tip"><span class="lbl">Learner development is ready to use.</span> Co-curricular, Values, Responsibilities and Community Service need only the lists above. Teachers then record each learner's activities and ratings under <span class="path">Academics &gt; Learner Development</span>. The ratings themselves (EE, ME, AE, BE) come with the system; whether they use the 4- or 8-point scale is set in <a href="#aaca-global">Global Settings</a>.</div>
-<p>The <strong>System Settings</strong> section also holds lists that academics depend on: <strong>Departments</strong> (with each department's <span class="ui">Head of Department</span>, see <a href="#aaca-access">Who Sees What</a>), <strong>Education Levels</strong> (Pre-primary, Lower primary&hellip;), <strong>Learning Levels</strong> (the grades themselves) and <strong>Streams</strong>. A learning level's <span class="ui">Requires Teaching Documents</span> switch takes a whole grade out of Teaching Management when it is off.</p>
+<p>The <strong>System Settings</strong> section also holds lists that academics depend on: <strong>Departments</strong> (with each department's <span class="ui">Head of Department</span>, see <a href="#aaca-access">Who Sees What</a>), <strong>Education Levels</strong> (Pre-primary, Lower primary&hellip;), <strong>Learning Levels</strong> (the grades themselves) and <strong>Streams</strong>. A learning level's <span class="ui">Requires Teaching Documents</span> switch takes a whole grade out of Teaching when it is off.</p>
 
 <h2 class="sub" id="aaca-subjects">Subjects</h2>
 <p>Open <span class="path">Settings &gt; Dropdowns &gt; Academics &gt; Subjects</span>. The list shows every subject (learning area) with its code, the number of lessons a week, whether it is optional, its group and department.</p>
@@ -634,7 +634,7 @@
   <tr><td>Head of subject (HOS)</td><td>Optional: the member of staff who leads the subject.</td></tr>
   <tr><td>Subject optional?</td><td>On for subjects only some learners take (French, a religious education). Optional subjects must be allocated to the learners who take them.</td></tr>
   <tr><td>Examinable?</td><td>Off for a subject that is taught but not examined.</td></tr>
-  <tr><td>Requires teaching documents?</td><td>Schemes of work, lesson plans and record of work. Turn it off for a learning area with no curriculum design to plan from; it then stays out of Teaching Management. Such subjects show a <span class="ui">No teaching docs</span> tag in the list.</td></tr>
+  <tr><td>Requires teaching documents?</td><td>Schemes of work, lesson plans and record of work. Turn it off for a learning area with no curriculum design to plan from; it then stays out of Teaching. Such subjects show a <span class="ui">No teaching docs</span> tag in the list.</td></tr>
 </table>
 <p>The <span class="ui">Classes</span> button on a subject's row shows, for the chosen year, every class that takes the subject, its teacher, how many learners the class has and how many are taking the subject. Its <span class="ui">Manage allocations</span> button opens the staff allocation page.</p>
 
@@ -707,7 +707,7 @@
   <li><span class="ui">Rubrics</span>: per strand, the indicators and what Exceeds, Meets, Approaches and Below Expectations look like.</li>
   <li><span class="ui">Appendix</span> and <span class="ui">Other sections</span>: the remaining lists and text of the design.</li>
 </ul>
-<p>Each tab has its own save button, and an <span class="ui">unsaved changes</span> tag shows until you save. <span class="ui">View the whole design</span> opens the read-only view that teachers see under <span class="path">Teaching Management &gt; Curriculum</span>.</p>
+<p>Each tab has its own save button, and an <span class="ui">unsaved changes</span> tag shows until you save. <span class="ui">View the whole design</span> opens the read-only view that teachers see under <span class="path">Academics &gt; Teaching &gt; Curriculum</span>.</p>
 <figure class="shot"><img src="assets/guide/aaca-curriculum-editor.png" alt="Curriculum Design Details, Sub-strand details tab"><figcaption>Curriculum Design Details: the competencies, values and links of a sub-strand</figcaption></figure>
 
 <h2 class="sub" id="aaca-allocation">Subject Allocation</h2>
@@ -742,7 +742,7 @@
 <p>Other sections hold related settings:</p>
 <ul>
   <li><strong>General Dashboard Settings</strong>: <span class="ui">Current Exam Type for Dashboard</span> (the exam type the dashboard's Class Exam Performance card opens on, usually the latest one this term) and <span class="ui">Average Calculation Method</span> (whether class averages count only learners who sat the exam or every allocated learner, absent ones as 0).</li>
-  <li><strong>Teaching Management Settings</strong>: when schemes of work and lesson plans fall due. Only the tracker's "overdue" marking uses these.</li>
+  <li><strong>Teaching Settings</strong>: when schemes of work and lesson plans fall due. Only the tracker's "overdue" marking uses these.</li>
   <li><strong>Report Form Settings</strong>: what the report form shows (marks, grades, points), which learner development sections print, the position, the title wording and the term dates.</li>
 </ul>
 <div class="callout important"><span class="lbl">Change grading between terms, not during one.</span> Grading and ranking are worked out when reports are produced, so a change affects every report printed afterwards, including those for earlier exams.</div>
@@ -756,10 +756,10 @@
 <h3>Granting either permission</h3>
 <ol class="steps">
   <li>Open <span class="path">Security &gt; Menu Permissions</span> and click the role on the left.</li>
-  <li>Under <strong>Academics &gt; Assessments</strong>, tick <span class="ui">Student Assessments (Admin)</span>; under <strong>Teaching Management</strong>, tick <span class="ui">Whole-school Access (Admin)</span>.</li>
+  <li>Under <strong>Academics &gt; Assessments</strong>, tick <span class="ui">Student Assessments (Admin)</span>; under <strong>Teaching</strong>, tick <span class="ui">Whole-school Access (Admin)</span>.</li>
   <li>Click <span class="ui">Save</span>. Members of the role who are signed in get the new access when they refresh the page or sign in again.</li>
 </ol>
-<figure class="shot"><img src="assets/guide/aaca-menu-permissions.png" alt="Menu Permissions for a role, with the Academics and Teaching Management groups open"><figcaption>Security &gt; Menu Permissions: the two "(Admin)" permissions</figcaption></figure>
+<figure class="shot"><img src="assets/guide/aaca-menu-permissions.png" alt="Menu Permissions for a role, with the Academics and Teaching groups open"><figcaption>Security &gt; Menu Permissions: the two "(Admin)" permissions</figcaption></figure>
 <p>These two entries are permissions, not pages: they never appear in the menu.</p>
 <h3>Heads of Department</h3>
 <p>A head of department sees and checks the teaching documents of every subject in their department, and their department's progress on the Assessment Tracker, with no extra permission. To set one, open <span class="path">Settings &gt; Dropdowns &gt; System Settings &gt; Departments</span>, edit the department and choose the staff member under <span class="ui">Head of Department</span>. A subject belongs to the department chosen on the subject (see <a href="#aaca-subjects">Subjects</a>).</p>
@@ -864,7 +864,7 @@
   <li><strong>Rates &amp; Limits</strong>: SHIF, the Housing Levy and the retirement relief limits.</li>
   <li><strong>Settings &gt; Approval Workflows</strong>: who reviews and approves the payroll.</li>
   <li><strong>Security &gt; Menu Permissions</strong>: give the payroll officers' role the Payroll pages.</li>
-  <li><strong>Staff records</strong>: each employee's KRA PIN, ID, NSSF and SHA numbers and bank details; then their salaries under <span class="path">Payroll &gt; Employee Salaries</span>.</li>
+  <li><strong>Staff records</strong>: each employee's KRA PIN, ID, NSSF and SHA numbers and bank details; then their salaries under <span class="path">Finance &gt; Payroll &gt; Employee Salaries</span>.</li>
 </ol>
 <p>Open <span class="path">Settings &gt; Dropdowns</span> and click <span class="ui">Payroll Settings</span> on the left. Its six links, in this order, open the set-up pages. Each page has a <span class="ui">Back to Dropdowns</span> button.</p>
 <figure class="shot"><img src="assets/guide/apay-dropdowns.png" alt="The Payroll Settings section of Dropdowns"><figcaption>Payroll Settings under Settings &gt; Dropdowns</figcaption></figure>
@@ -1019,7 +1019,7 @@
 <p>Before the school can send SMS and email, four things are set up: the SMS gateway and email account (a SuperAdministrator's job), the wording and channel of each standard message, where parents' contacts are taken from, and who may send. This chapter takes them in that order. Day-to-day sending, the queue and the SMS report are in the user guide's Communications chapter.</p>
 
 <h2 class="sub" id="acom-gateway">Gateway Settings</h2>
-<p><span class="path">Communications &gt; Gateway Settings</span> holds the SMS provider account (TextSMS) and the email (SMTP) account. Only a <strong>SuperAdministrator</strong> can open it; anyone else sees "Only a SuperAdministrator can view or change the gateway settings."</p>
+<p><span class="path">Settings &gt; Communications &gt; Gateway Settings</span> holds the SMS provider account (TextSMS) and the email (SMTP) account. Only a <strong>SuperAdministrator</strong> can open it; anyone else sees "Only a SuperAdministrator can view or change the gateway settings."</p>
 <figure class="shot"><img src="assets/guide/acom-gateway.png" alt="The Gateway Settings page"><figcaption>Gateway Settings, live, with SMS switched on</figcaption></figure>
 <p>The banner at the top says which state the school is in: <strong>Live</strong> (green), where messages go to their real recipients, or <strong>Test mode is on</strong> (yellow).</p>
 
@@ -1058,7 +1058,7 @@
 <div class="callout important"><span class="lbl">Going live.</span> 1. Enter the SMS (and email) details and save. 2. Send a test SMS to your own phone. 3. With test mode on, send a real notice to one class and read it on the test phone. 4. Switch test mode off and save. From then on every send reaches real parents.</div>
 
 <h2 class="sub" id="acom-templates">Message Types and Templates</h2>
-<p><span class="path">Communications &gt; Templates</span> sets the wording of everything the school sends. Only Administrators and SuperAdministrators can change it.</p>
+<p><span class="path">Settings &gt; Communications &gt; Templates</span> sets the wording of everything the school sends. Only Administrators and SuperAdministrators can change it.</p>
 
 <h3>Standard message types</h3>
 <p>These are the messages sent by the "send to parents" buttons on the results and fee pages. They cannot be deleted.</p>
@@ -1073,7 +1073,7 @@
 </table>
 <ul>
   <li><span class="ui">Send by</span> chooses SMS, Email or SMS &amp; Email. The change is saved as soon as you pick it.</li>
-  <li>The <span class="ui">Active</span> switch turns the message type on or off, also saved at once. While it is off, its send buttons answer "The '...' message type is switched off. Turn it on under Communications &gt; Templates."</li>
+  <li>The <span class="ui">Active</span> switch turns the message type on or off, also saved at once. While it is off, its send buttons answer "The '...' message type is switched off. Turn it on under Settings &gt; Communications &gt; Templates."</li>
   <li>The edit button opens the wording.</li>
 </ul>
 
@@ -1123,10 +1123,10 @@
   <tr><td>Gateway Settings: view, change, test, check the balance</td><td>SuperAdministrator</td></tr>
 </table>
 <p>A user who lacks the role gets "You are not allowed to send messages." A View-only account can preview but nothing it sends is queued.</p>
-<div class="callout tip"><span class="lbl">Example.</span> To let the bursar send invoices and reminders but not class notices, give their role access to the fee pages and not to <span class="path">Communications &gt; Send Message</span>. With the Accounts role, the send buttons on those pages work for them.</div>
+<div class="callout tip"><span class="lbl">Example.</span> To let the bursar send invoices and reminders but not class notices, give their role access to the fee pages and not to <span class="path">Settings &gt; Communications &gt; Send Message</span>. With the Accounts role, the send buttons on those pages work for them.</div>
 </section>
 <!--/module:Communications-->
-    <div class="doc-footer">ShuleNova &middot; Administrator Guide &middot; November 2026</div>
+    <div class="doc-footer">ShuleNova &middot; Administrator Guide &middot; December 2026</div>
   </div>
 </div>
 <script>

@@ -155,7 +155,7 @@ export class GlobalSettingsComponent implements OnInit {
             ]
         },
         {
-            // The SMS gateway and SMTP account are under Communications > Settings
+            // The SMS gateway and SMTP account are under Settings > Communications > Gateway Settings
             // (SuperAdministrator only); this is the school's own choice.
             name: 'Communications',
             title: 'Communications Settings',
@@ -173,7 +173,7 @@ export class GlobalSettingsComponent implements OnInit {
             // Due dates only drive the tracker's "overdue" marking; nothing is
             // blocked when a teacher submits late.
             name: 'TeachingDocuments',
-            title: 'Teaching Management Settings',
+            title: 'Teaching Settings',
             color: 'primary',
             icon: 'fas fa-chalkboard-teacher',
             settings: [

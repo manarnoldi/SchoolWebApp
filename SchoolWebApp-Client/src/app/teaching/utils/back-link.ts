@@ -19,7 +19,7 @@ const PAGE_NAMES: Record<string, string> = {
 
 const path = (url: string) => url.split('?')[0];
 
-// Only a page inside Teaching Management, or a staff member's page (its Teaching tab
+// Only a page inside Teaching, or a staff member's page (its Teaching tab
 // opens the tracker), is a valid place to go back to.
 export function fromParam(route: ActivatedRoute): string | null {
     let from = route.snapshot.queryParamMap.get('from');

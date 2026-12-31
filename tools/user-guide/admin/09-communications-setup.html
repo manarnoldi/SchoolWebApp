@@ -3,7 +3,7 @@
 <p>Before the school can send SMS and email, four things are set up: the SMS gateway and email account (a SuperAdministrator's job), the wording and channel of each standard message, where parents' contacts are taken from, and who may send. This chapter takes them in that order. Day-to-day sending, the queue and the SMS report are in the user guide's Communications chapter.</p>
 
 <h2 class="sub" id="acom-gateway">Gateway Settings</h2>
-<p><span class="path">Communications &gt; Gateway Settings</span> holds the SMS provider account (TextSMS) and the email (SMTP) account. Only a <strong>SuperAdministrator</strong> can open it; anyone else sees "Only a SuperAdministrator can view or change the gateway settings."</p>
+<p><span class="path">Settings &gt; Communications &gt; Gateway Settings</span> holds the SMS provider account (TextSMS) and the email (SMTP) account. Only a <strong>SuperAdministrator</strong> can open it; anyone else sees "Only a SuperAdministrator can view or change the gateway settings."</p>
 <figure class="shot"><img src="assets/guide/acom-gateway.png" alt="The Gateway Settings page"><figcaption>Gateway Settings, live, with SMS switched on</figcaption></figure>
 <p>The banner at the top says which state the school is in: <strong>Live</strong> (green), where messages go to their real recipients, or <strong>Test mode is on</strong> (yellow).</p>
 
@@ -42,7 +42,7 @@
 <div class="callout important"><span class="lbl">Going live.</span> 1. Enter the SMS (and email) details and save. 2. Send a test SMS to your own phone. 3. With test mode on, send a real notice to one class and read it on the test phone. 4. Switch test mode off and save. From then on every send reaches real parents.</div>
 
 <h2 class="sub" id="acom-templates">Message Types and Templates</h2>
-<p><span class="path">Communications &gt; Templates</span> sets the wording of everything the school sends. Only Administrators and SuperAdministrators can change it.</p>
+<p><span class="path">Settings &gt; Communications &gt; Templates</span> sets the wording of everything the school sends. Only Administrators and SuperAdministrators can change it.</p>
 
 <h3>Standard message types</h3>
 <p>These are the messages sent by the "send to parents" buttons on the results and fee pages. They cannot be deleted.</p>
@@ -57,7 +57,7 @@
 </table>
 <ul>
   <li><span class="ui">Send by</span> chooses SMS, Email or SMS &amp; Email. The change is saved as soon as you pick it.</li>
-  <li>The <span class="ui">Active</span> switch turns the message type on or off, also saved at once. While it is off, its send buttons answer "The '...' message type is switched off. Turn it on under Communications &gt; Templates."</li>
+  <li>The <span class="ui">Active</span> switch turns the message type on or off, also saved at once. While it is off, its send buttons answer "The '...' message type is switched off. Turn it on under Settings &gt; Communications &gt; Templates."</li>
   <li>The edit button opens the wording.</li>
 </ul>
 
@@ -107,5 +107,5 @@
   <tr><td>Gateway Settings: view, change, test, check the balance</td><td>SuperAdministrator</td></tr>
 </table>
 <p>A user who lacks the role gets "You are not allowed to send messages." A View-only account can preview but nothing it sends is queued.</p>
-<div class="callout tip"><span class="lbl">Example.</span> To let the bursar send invoices and reminders but not class notices, give their role access to the fee pages and not to <span class="path">Communications &gt; Send Message</span>. With the Accounts role, the send buttons on those pages work for them.</div>
+<div class="callout tip"><span class="lbl">Example.</span> To let the bursar send invoices and reminders but not class notices, give their role access to the fee pages and not to <span class="path">Settings &gt; Communications &gt; Send Message</span>. With the Accounts role, the send buttons on those pages work for them.</div>
 </section>

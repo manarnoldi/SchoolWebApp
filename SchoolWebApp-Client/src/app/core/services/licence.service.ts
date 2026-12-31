@@ -6,7 +6,7 @@ import {BehaviorSubject, catchError, finalize, Observable, of, retry, shareRepla
 export type AppModule = 'Academics' | 'Finance' | 'Payroll' | 'Elections' | 'Communications';
 
 export const MODULE_LABELS: {[m in AppModule]: string} = {
-    Academics: 'Academics & Teaching Management',
+    Academics: 'Academics & Teaching',
     Finance: 'Finance',
     Payroll: 'Payroll',
     Elections: 'Elections',

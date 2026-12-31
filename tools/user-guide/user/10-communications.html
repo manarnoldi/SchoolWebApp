@@ -1,11 +1,11 @@
 <section class="chapter" id="communications" data-module="Communications">
 <h1 class="ch">Communications</h1>
-<p>Communications sends SMS and email to parents and staff: notices you write yourself, and the school's standard messages (exam results, fee invoices, balance reminders and payment acknowledgements) sent from the pages where that information lives. Every message goes into a queue and is sent in the background, so you can carry on working while a large send goes out. The menu holds <span class="path">Communications &gt; Send Message</span>, <span class="ui">Message Queue</span>, <span class="ui">Templates</span> and <span class="ui">SMS Report</span>.</p>
+<p>Communications sends SMS and email to parents and staff: notices you write yourself, and the school's standard messages (exam results, fee invoices, balance reminders and payment acknowledgements) sent from the pages where that information lives. Every message goes into a queue and is sent in the background, so you can carry on working while a large send goes out. The menu holds <span class="path">Settings &gt; Communications &gt; Send Message</span>, <span class="ui">Message Queue</span>, <span class="ui">Templates</span> and <span class="ui">SMS Report</span>.</p>
 <div class="callout important"><span class="lbl">Messages cost money and cannot be called back.</span> Each SMS is paid for by the part (see <a href="#com-sms-length">SMS length and cost</a>). Always click <span class="ui">Preview</span> and read the message as the first recipient will get it before you click <span class="ui">Send</span>.</div>
 <p>Sending needs one of the roles Administrator, HeadTeacher or Accounts (or SuperAdministrator), and access to the page you send from. If <span class="ui">Send</span> answers "You are not allowed to send messages", ask your administrator.</p>
 
 <h2 class="sub" id="com-send">Send Message</h2>
-<p><span class="path">Communications &gt; Send Message</span> writes a message of your own, such as a closing-day notice or a meeting reminder, and sends it to a group of parents or staff. The left side holds <strong>1. Recipients</strong> and <strong>2. Message</strong>; the right side shows the <strong>Preview</strong>.</p>
+<p><span class="path">Settings &gt; Communications &gt; Send Message</span> writes a message of your own, such as a closing-day notice or a meeting reminder, and sends it to a group of parents or staff. The left side holds <strong>1. Recipients</strong> and <strong>2. Message</strong>; the right side shows the <strong>Preview</strong>.</p>
 <figure class="shot"><img src="assets/guide/com-compose.png" alt="The Send Message page"><figcaption>Send Message: two classes chosen and the message written</figcaption></figure>
 <div class="callout"><span class="lbl">Banners at the top.</span> A yellow "Test mode is on" banner means messages are recorded but do not reach real recipients: your administrator is still setting things up. A red "SMS sending is switched off for this school" (or email) under the message means that channel cannot be used yet.</div>
 
@@ -63,7 +63,7 @@
 <p><span class="ui">Clear</span> empties the form and starts again. If something is missing, ShuleNova says what, for example "Choose at least one class." or "Type the SMS text."</p>
 
 <h2 class="sub" id="com-queue">Message Queue</h2>
-<p><span class="path">Communications &gt; Message Queue</span> shows every message sent, from this page and from the "send to parents" buttons elsewhere. The page refreshes itself every 15 seconds while messages are still waiting; <span class="ui">Refresh</span> checks at once.</p>
+<p><span class="path">Settings &gt; Communications &gt; Message Queue</span> shows every message sent, from this page and from the "send to parents" buttons elsewhere. The page refreshes itself every 15 seconds while messages are still waiting; <span class="ui">Refresh</span> checks at once.</p>
 
 <h3>The Sends tab</h3>
 <p>Each send (all the messages queued at once) is one row: when and by whom it was queued, its title and recipients, its type, the number of messages, a progress bar with how many are still waiting, how many were delivered or failed, and the SMS parts used.</p>
@@ -94,7 +94,7 @@
 <div class="callout tip"><span class="lbl">Before you retry.</span> Retrying an "Invalid mobile number" fails again. Correct the number on the parent's or learner's record first, then send that parent a new message.</div>
 
 <h2 class="sub" id="com-templates">Templates</h2>
-<p><span class="path">Communications &gt; Templates</span> holds the wording ShuleNova uses:</p>
+<p><span class="path">Settings &gt; Communications &gt; Templates</span> holds the wording ShuleNova uses:</p>
 <ul>
   <li><strong>Standard message types</strong>: exam results, new fee invoice, fee balance reminder, fee payment received and fee payment by a sponsor. Each has its channel (SMS, email or both), an <span class="ui">Active</span> switch and its wording. These are what the "send to parents" buttons send.</li>
   <li><strong>Saved templates for custom messages</strong>: wording you send often, offered in <span class="ui">Start from a saved template</span> on Send Message. Only active templates are offered.</li>
@@ -103,7 +103,7 @@
 <p>Administrators set up and change the templates; see the administrator guide. The text in braces, such as {Balance}, is filled in for each learner when the message is sent.</p>
 
 <h2 class="sub" id="com-sms-report">SMS Report</h2>
-<p><span class="path">Communications &gt; SMS Report</span> totals the SMS the school sent in a month, to check against the SMS provider's bill. Pick the <span class="ui">Month</span> and <span class="ui">Year</span>; the report opens on the current month.</p>
+<p><span class="path">Settings &gt; Communications &gt; SMS Report</span> totals the SMS the school sent in a month, to check against the SMS provider's bill. Pick the <span class="ui">Month</span> and <span class="ui">Year</span>; the report opens on the current month.</p>
 <figure class="shot"><img src="assets/guide/com-sms-report.png" alt="The monthly SMS report"><figcaption>The monthly SMS report</figcaption></figure>
 <ul>
   <li><strong>SMS sent</strong> and <strong>SMS parts (billable)</strong>: the messages the gateway accepted, and the parts you pay for.</li>
@@ -114,7 +114,7 @@
 <p>Test messages and SMS that failed to send are not counted; the line under the cards says how many were left out. Months run in East Africa Time. <span class="ui">Export CSV</span> downloads every SMS of the month for a spreadsheet; <span class="ui">Print</span> prints the report.</p>
 
 <h2 class="sub" id="com-from-pages">Sending to Parents from Other Pages</h2>
-<p>Results and fee pages have their own send buttons (a paper-plane icon) that send a standard message type to the learners' parents, each parent getting their own learner's figures. The wording and channel come from <span class="path">Communications &gt; Templates</span>.</p>
+<p>Results and fee pages have their own send buttons (a paper-plane icon) that send a standard message type to the learners' parents, each parent getting their own learner's figures. The wording and channel come from <span class="path">Settings &gt; Communications &gt; Templates</span>.</p>
 <table>
   <tr><th style="width:30%">Page</th><th style="width:25%">Button</th><th>What it sends</th></tr>
 <!--module:Academics-->

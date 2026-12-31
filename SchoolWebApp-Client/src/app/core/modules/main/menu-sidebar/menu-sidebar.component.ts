@@ -196,6 +196,32 @@ export const MENU = [
                 ]
             },
             {
+                name: 'Teaching',
+                iconClasses: 'fas fa-chalkboard-teacher text-info',
+                children: [
+                    {name: 'Schemes of Work', iconClasses: 'fas fa-table text-primary', path: ['/teaching/schemes']},
+                    {name: 'Lesson Plans', iconClasses: 'fas fa-book-open text-info', path: ['/teaching/lesson-plans']},
+                    {name: 'Record of Work', iconClasses: 'fas fa-clipboard-check text-success', path: ['/teaching/record-of-work']},
+                    {name: 'Tracker', iconClasses: 'fas fa-th text-warning', path: ['/teaching/tracker']},
+                    // Permission flag (not a navigable feature). A role holding it sees
+                    // and opens every teacher's documents, as Administrators do. Heads of
+                    // department see their own departments without it.
+                    {name: 'Whole-school Access (Admin)', iconClasses: 'fas fa-user-shield text-warning', path: ['/teaching/admin']},
+                    // Read-only: the full curriculum design of a subject and grade.
+                    {name: 'Curriculum', iconClasses: 'fas fa-book text-info', path: ['/teaching/curriculum']}
+                ]
+            },
+            {
+                name: 'Timetable',
+                iconClasses: 'fas fa-calendar-alt text-warning',
+                children: [
+                    {name: 'My Timetable', iconClasses: 'fas fa-user-clock text-success', path: ['/timetable/my']},
+                    {name: 'View Timetables', iconClasses: 'fas fa-eye text-primary', path: ['/timetable/view']},
+                    {name: 'Timetables', iconClasses: 'fas fa-calendar-check text-warning', path: ['/timetable/timetables']},
+                    {name: 'Setup', iconClasses: 'fas fa-sliders-h text-info', path: ['/timetable/setup']}
+                ]
+            },
+            {
                 name: 'Reports',
                 iconClasses: 'fas fa-chart-bar text-primary',
                 children: [
@@ -210,43 +236,14 @@ export const MENU = [
         ]
     },
     {
-        name: 'Teaching Management',
-        iconClasses: 'fas fa-chalkboard-teacher',
-        // Sold as part of Academics.
-        module: 'Academics',
-        children: [
-            {name: 'Schemes of Work', iconClasses: 'fas fa-table text-primary', path: ['/teaching/schemes']},
-            {name: 'Lesson Plans', iconClasses: 'fas fa-book-open text-info', path: ['/teaching/lesson-plans']},
-            {name: 'Record of Work', iconClasses: 'fas fa-clipboard-check text-success', path: ['/teaching/record-of-work']},
-            {name: 'Tracker', iconClasses: 'fas fa-th text-warning', path: ['/teaching/tracker']},
-            // Permission flag (not a navigable feature). A role holding it sees
-            // and opens every teacher's documents, as Administrators do. Heads of
-            // department see their own departments without it.
-            {name: 'Whole-school Access (Admin)', iconClasses: 'fas fa-user-shield text-warning', path: ['/teaching/admin']},
-            // Read-only: the full curriculum design of a subject and grade.
-            {name: 'Curriculum', iconClasses: 'fas fa-book text-info', path: ['/teaching/curriculum']}
-        ]
-    },
-    {
-        name: 'Timetable',
-        iconClasses: 'fas fa-calendar-alt',
-        // Sold as part of Academics.
-        module: 'Academics',
-        children: [
-            {name: 'My Timetable', iconClasses: 'fas fa-user-clock text-success', path: ['/timetable/my']},
-            {name: 'View Timetables', iconClasses: 'fas fa-eye text-primary', path: ['/timetable/view']},
-            {name: 'Timetables', iconClasses: 'fas fa-calendar-check text-warning', path: ['/timetable/timetables']},
-            {name: 'Setup', iconClasses: 'fas fa-sliders-h text-info', path: ['/timetable/setup']}
-        ]
-    },
-    {
         name: 'Finance',
         iconClasses: 'fas fa-coins',
-        module: 'Finance',
+        // Finance and Payroll are licensed apart, so each group says which it needs.
         children: [
             {
                 name: 'Budgets',
                 iconClasses: 'fas fa-piggy-bank text-warning',
+                module: 'Finance',
                 children: [
                     {name: 'Budget Register', iconClasses: 'fas fa-clipboard-list text-info', path: ['/finance/budget-register']},
                     {name: 'Budgets', iconClasses: 'fas fa-piggy-bank text-warning', path: ['/finance/budgets']},
@@ -256,6 +253,7 @@ export const MENU = [
             {
                 name: 'Fees',
                 iconClasses: 'fas fa-file-invoice-dollar text-success',
+                module: 'Finance',
                 children: [
                     {name: 'Fee Structures', iconClasses: 'fas fa-file-invoice-dollar text-success', path: ['/finance/fee-structures']},
                     {name: 'Student Invoices', iconClasses: 'fas fa-file-invoice text-warning', path: ['/finance/invoices']},
@@ -266,6 +264,7 @@ export const MENU = [
             {
                 name: 'Sponsors',
                 iconClasses: 'fas fa-hands-helping text-primary',
+                module: 'Finance',
                 children: [
                     {name: 'Sponsors', iconClasses: 'fas fa-hands-helping text-primary', path: ['/finance/sponsors']},
                     {name: 'Sponsorships', iconClasses: 'fas fa-award text-primary', path: ['/finance/sponsorships']},
@@ -275,6 +274,7 @@ export const MENU = [
             {
                 name: 'Expenses & Accounts',
                 iconClasses: 'fas fa-money-bill-wave text-danger',
+                module: 'Finance',
                 children: [
                     {name: 'Expenses', iconClasses: 'fas fa-money-bill-wave text-danger', path: ['/finance/expenses']},
                     {name: 'Journal Entries', iconClasses: 'fas fa-pen text-primary', path: ['/finance/journal-entries']},
@@ -282,29 +282,31 @@ export const MENU = [
                 ]
             },
             {
+                name: 'Payroll',
+                iconClasses: 'fas fa-money-check-alt text-success',
+                // Sold on its own: a school can have it without Finance.
+                module: 'Payroll',
+                children: [
+                    // Day-to-day payroll work, in the order it is done: who is paid and
+                    // what, then process (which also shows, checks and prints the payslips),
+                    // then report. The one-off set-up (earning and deduction types, tax and
+                    // NSSF bands, reliefs, rates) lives under Settings > Dropdowns > Payroll
+                    // Settings.
+                    {name: 'Employee Salaries', iconClasses: 'fas fa-user-tie text-success', path: ['/payroll/employee-salaries']},
+                    {name: 'Loans & Advances', iconClasses: 'fas fa-hand-holding-usd text-warning', path: ['/payroll/loan-advances']},
+                    {name: 'Processing', iconClasses: 'fas fa-cogs text-primary', path: ['/payroll/periods']},
+                    {name: 'Reports', iconClasses: 'fas fa-chart-pie text-info', path: ['/payroll/reports']}
+                ]
+            },
+            {
                 name: 'Reports',
                 iconClasses: 'fas fa-chart-bar text-info',
+                module: 'Finance',
                 children: [
                     {name: 'Statements', iconClasses: 'fas fa-file-invoice-dollar text-primary', path: ['/finance/reports/statements']},
                     {name: 'Expenses Report', iconClasses: 'fas fa-money-bill-wave text-danger', path: ['/finance/reports/expenses']}
                 ]
             }
-        ]
-    },
-    {
-        name: 'Payroll',
-        iconClasses: 'fas fa-money-check-alt',
-        module: 'Payroll',
-        children: [
-            // Day-to-day payroll work, in the order it is done: who is paid and
-            // what, then process (which also shows, checks and prints the payslips),
-            // then report. The one-off set-up (earning and deduction types, tax and
-            // NSSF bands, reliefs, rates) lives under Settings > Dropdowns > Payroll
-            // Settings.
-            {name: 'Employee Salaries', iconClasses: 'fas fa-user-tie text-success', path: ['/payroll/employee-salaries']},
-            {name: 'Loans & Advances', iconClasses: 'fas fa-hand-holding-usd text-warning', path: ['/payroll/loan-advances']},
-            {name: 'Processing', iconClasses: 'fas fa-cogs text-primary', path: ['/payroll/periods']},
-            {name: 'Reports', iconClasses: 'fas fa-chart-pie text-info', path: ['/payroll/reports']}
         ]
     },
     {
@@ -322,6 +324,20 @@ export const MENU = [
         name: 'Settings',
         iconClasses: 'fas fa-wrench',
         children: [
+            {
+                name: 'Communications',
+                iconClasses: 'fas fa-comment-dots text-success',
+                // Add-on.
+                module: 'Communications',
+                children: [
+                    {name: 'Send Message', iconClasses: 'fas fa-paper-plane text-success', path: ['/communications/compose']},
+                    {name: 'Message Queue', iconClasses: 'fas fa-stream text-primary', path: ['/communications/queue']},
+                    {name: 'Templates', iconClasses: 'fas fa-file-alt text-info', path: ['/communications/templates']},
+                    {name: 'SMS Report', iconClasses: 'fas fa-chart-bar text-warning', path: ['/communications/sms-report']},
+                    // Gateway credentials - the API serves them to SuperAdministrators only.
+                    {name: 'Gateway Settings', iconClasses: 'fas fa-plug text-danger', path: ['/communications/settings']}
+                ]
+            },
             {
                 name: 'Dropdowns',
                 iconClasses: 'fas fa-list text-info',
@@ -389,20 +405,6 @@ export const MENU = [
             {name: 'Error Logs', iconClasses: 'fas fa-bug text-warning', path: ['/security/logs']},
             {name: 'Audit Logs', iconClasses: 'fas fa-clipboard-list text-info', path: ['/security/audit-logs']},
             {name: 'Active Users', iconClasses: 'fas fa-user-clock text-info', path: ['/security/active-users']}
-        ]
-    },
-    {
-        name: 'Communications',
-        iconClasses: 'fas fa-comment-dots',
-        // Add-on.
-        module: 'Communications',
-        children: [
-            {name: 'Send Message', iconClasses: 'fas fa-paper-plane text-success', path: ['/communications/compose']},
-            {name: 'Message Queue', iconClasses: 'fas fa-stream text-primary', path: ['/communications/queue']},
-            {name: 'Templates', iconClasses: 'fas fa-file-alt text-info', path: ['/communications/templates']},
-            {name: 'SMS Report', iconClasses: 'fas fa-chart-bar text-warning', path: ['/communications/sms-report']},
-            // Gateway credentials - the API serves them to SuperAdministrators only.
-            {name: 'Gateway Settings', iconClasses: 'fas fa-plug text-danger', path: ['/communications/settings']}
         ]
     }
 ];

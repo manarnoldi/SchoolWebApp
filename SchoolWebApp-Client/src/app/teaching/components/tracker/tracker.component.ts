@@ -36,7 +36,7 @@ export class TrackerComponent implements OnInit {
         {link: ['/'], title: 'Dashboard'},
         {link: ['/teaching/tracker'], title: 'Tracker'}
     ];
-    dashboardTitle = 'Teaching Management: Tracker';
+    dashboardTitle = 'Teaching: Tracker';
 
     context: TeachingContext | null = null;
     sessionId: number | null = null;

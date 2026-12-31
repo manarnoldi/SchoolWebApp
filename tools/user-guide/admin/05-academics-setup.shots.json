@@ -152,7 +152,7 @@
     "wait": 1500
    },
    {
-    "eval": "document.querySelectorAll(\".col-md-10 strong.flex-grow-1\").forEach(s=>{if(![\"Academics\",\"Teaching Management\"].includes(s.textContent.trim()))s.parentElement.click();})",
+    "eval": "document.querySelectorAll(\".col-md-10 strong.flex-grow-1\").forEach(s=>{if(![\"Academics\"].includes(s.textContent.trim()))s.parentElement.click();})",
     "wait": 600
    }
   ],

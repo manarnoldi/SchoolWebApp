@@ -92,7 +92,7 @@ namespace SchoolWebApp.API.Services.Communications
             var t = await _db.MessageTemplates.AsNoTracking().FirstOrDefaultAsync(x => x.Code == code, ct)
                 ?? throw new CommunicationException($"The '{code}' message template is missing.");
             if (!t.IsActive)
-                throw new CommunicationException($"The '{t.Name}' message type is switched off. Turn it on under Communications > Templates.");
+                throw new CommunicationException($"The '{t.Name}' message type is switched off. Turn it on under Settings > Communications > Templates.");
             if (t.Channel == MessageChannel.None)
                 throw new CommunicationException($"No channel (SMS / email) is chosen for '{t.Name}'.");
             return t;

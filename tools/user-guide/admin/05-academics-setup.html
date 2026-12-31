@@ -49,7 +49,7 @@
   <tr><td>Community Service Activities</td><td>The community service learning activities.</td><td>Academics &gt; Learner Development &gt; Community Service.</td></tr>
 </table>
 <div class="callout tip"><span class="lbl">Learner development is ready to use.</span> Co-curricular, Values, Responsibilities and Community Service need only the lists above. Teachers then record each learner's activities and ratings under <span class="path">Academics &gt; Learner Development</span>. The ratings themselves (EE, ME, AE, BE) come with the system; whether they use the 4- or 8-point scale is set in <a href="#aaca-global">Global Settings</a>.</div>
-<p>The <strong>System Settings</strong> section also holds lists that academics depend on: <strong>Departments</strong> (with each department's <span class="ui">Head of Department</span>, see <a href="#aaca-access">Who Sees What</a>), <strong>Education Levels</strong> (Pre-primary, Lower primary&hellip;), <strong>Learning Levels</strong> (the grades themselves) and <strong>Streams</strong>. A learning level's <span class="ui">Requires Teaching Documents</span> switch takes a whole grade out of Teaching Management when it is off.</p>
+<p>The <strong>System Settings</strong> section also holds lists that academics depend on: <strong>Departments</strong> (with each department's <span class="ui">Head of Department</span>, see <a href="#aaca-access">Who Sees What</a>), <strong>Education Levels</strong> (Pre-primary, Lower primary&hellip;), <strong>Learning Levels</strong> (the grades themselves) and <strong>Streams</strong>. A learning level's <span class="ui">Requires Teaching Documents</span> switch takes a whole grade out of Teaching when it is off.</p>
 
 <h2 class="sub" id="aaca-subjects">Subjects</h2>
 <p>Open <span class="path">Settings &gt; Dropdowns &gt; Academics &gt; Subjects</span>. The list shows every subject (learning area) with its code, the number of lessons a week, whether it is optional, its group and department.</p>
@@ -67,7 +67,7 @@
   <tr><td>Head of subject (HOS)</td><td>Optional: the member of staff who leads the subject.</td></tr>
   <tr><td>Subject optional?</td><td>On for subjects only some learners take (French, a religious education). Optional subjects must be allocated to the learners who take them.</td></tr>
   <tr><td>Examinable?</td><td>Off for a subject that is taught but not examined.</td></tr>
-  <tr><td>Requires teaching documents?</td><td>Schemes of work, lesson plans and record of work. Turn it off for a learning area with no curriculum design to plan from; it then stays out of Teaching Management. Such subjects show a <span class="ui">No teaching docs</span> tag in the list.</td></tr>
+  <tr><td>Requires teaching documents?</td><td>Schemes of work, lesson plans and record of work. Turn it off for a learning area with no curriculum design to plan from; it then stays out of Teaching. Such subjects show a <span class="ui">No teaching docs</span> tag in the list.</td></tr>
 </table>
 <p>The <span class="ui">Classes</span> button on a subject's row shows, for the chosen year, every class that takes the subject, its teacher, how many learners the class has and how many are taking the subject. Its <span class="ui">Manage allocations</span> button opens the staff allocation page.</p>
 
@@ -140,7 +140,7 @@
   <li><span class="ui">Rubrics</span>: per strand, the indicators and what Exceeds, Meets, Approaches and Below Expectations look like.</li>
   <li><span class="ui">Appendix</span> and <span class="ui">Other sections</span>: the remaining lists and text of the design.</li>
 </ul>
-<p>Each tab has its own save button, and an <span class="ui">unsaved changes</span> tag shows until you save. <span class="ui">View the whole design</span> opens the read-only view that teachers see under <span class="path">Teaching Management &gt; Curriculum</span>.</p>
+<p>Each tab has its own save button, and an <span class="ui">unsaved changes</span> tag shows until you save. <span class="ui">View the whole design</span> opens the read-only view that teachers see under <span class="path">Academics &gt; Teaching &gt; Curriculum</span>.</p>
 <figure class="shot"><img src="assets/guide/aaca-curriculum-editor.png" alt="Curriculum Design Details, Sub-strand details tab"><figcaption>Curriculum Design Details: the competencies, values and links of a sub-strand</figcaption></figure>
 
 <h2 class="sub" id="aaca-allocation">Subject Allocation</h2>
@@ -175,7 +175,7 @@
 <p>Other sections hold related settings:</p>
 <ul>
   <li><strong>General Dashboard Settings</strong>: <span class="ui">Current Exam Type for Dashboard</span> (the exam type the dashboard's Class Exam Performance card opens on, usually the latest one this term) and <span class="ui">Average Calculation Method</span> (whether class averages count only learners who sat the exam or every allocated learner, absent ones as 0).</li>
-  <li><strong>Teaching Management Settings</strong>: when schemes of work and lesson plans fall due. Only the tracker's "overdue" marking uses these.</li>
+  <li><strong>Teaching Settings</strong>: when schemes of work and lesson plans fall due. Only the tracker's "overdue" marking uses these.</li>
   <li><strong>Report Form Settings</strong>: what the report form shows (marks, grades, points), which learner development sections print, the position, the title wording and the term dates.</li>
 </ul>
 <div class="callout important"><span class="lbl">Change grading between terms, not during one.</span> Grading and ranking are worked out when reports are produced, so a change affects every report printed afterwards, including those for earlier exams.</div>
@@ -189,10 +189,10 @@
 <h3>Granting either permission</h3>
 <ol class="steps">
   <li>Open <span class="path">Security &gt; Menu Permissions</span> and click the role on the left.</li>
-  <li>Under <strong>Academics &gt; Assessments</strong>, tick <span class="ui">Student Assessments (Admin)</span>; under <strong>Teaching Management</strong>, tick <span class="ui">Whole-school Access (Admin)</span>.</li>
+  <li>Under <strong>Academics &gt; Assessments</strong>, tick <span class="ui">Student Assessments (Admin)</span>; under <strong>Teaching</strong>, tick <span class="ui">Whole-school Access (Admin)</span>.</li>
   <li>Click <span class="ui">Save</span>. Members of the role who are signed in get the new access when they refresh the page or sign in again.</li>
 </ol>
-<figure class="shot"><img src="assets/guide/aaca-menu-permissions.png" alt="Menu Permissions for a role, with the Academics and Teaching Management groups open"><figcaption>Security &gt; Menu Permissions: the two "(Admin)" permissions</figcaption></figure>
+<figure class="shot"><img src="assets/guide/aaca-menu-permissions.png" alt="Menu Permissions for a role, with the Academics and Teaching groups open"><figcaption>Security &gt; Menu Permissions: the two "(Admin)" permissions</figcaption></figure>
 <p>These two entries are permissions, not pages: they never appear in the menu.</p>
 <h3>Heads of Department</h3>
 <p>A head of department sees and checks the teaching documents of every subject in their department, and their department's progress on the Assessment Tracker, with no extra permission. To set one, open <span class="path">Settings &gt; Dropdowns &gt; System Settings &gt; Departments</span>, edit the department and choose the staff member under <span class="ui">Head of Department</span>. A subject belongs to the department chosen on the subject (see <a href="#aaca-subjects">Subjects</a>).</p>

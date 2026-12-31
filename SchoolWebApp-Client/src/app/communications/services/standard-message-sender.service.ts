@@ -22,7 +22,7 @@ const KIND_LABELS: {[k in StandardMessageKind]: string} = {
  * previews the message type's template for the learners given, shows what
  * will go out - counts, SMS parts, the first message as rendered - and queues
  * it once confirmed. The template and its channel come from
- * Communications > Templates.
+ * Settings > Communications > Templates.
  */
 @Injectable({providedIn: 'root'})
 export class StandardMessageSender {

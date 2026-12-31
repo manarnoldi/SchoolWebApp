@@ -3,7 +3,7 @@ import {Payslip, PayslipLine} from '@/payroll/models/payroll-models';
 
 /**
  * One printed payslip: earnings, how PAYE was worked out, deductions and net
- * pay. Used by Payroll > Processing and by a staff member's Pay tab, printed with
+ * pay. Used by Finance > Payroll > Processing and by a staff member's Pay tab, printed with
  * PAYSLIP_PRINT_CSS (the host is the .payslip box).
  */
 @Component({
