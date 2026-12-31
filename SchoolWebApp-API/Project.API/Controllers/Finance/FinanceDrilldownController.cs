@@ -206,7 +206,7 @@ namespace SchoolWebApp.API.Controllers.Finance
             if (p == null) return null;
             // A sponsor's money on the invoice is posted by the sponsor payment's journal, not one of its own.
             var sponsorPay = p.SponsorPayment;
-            var prefix = p.PaymentType == PaymentType.Receipt ? "PAY-JNL-" : "CN-JNL-";
+            var prefix = JournalPrefix(p.PaymentType);
             var journal = sponsorPay != null ? await JournalFor($"SP-JNL-{sponsorPay.ReferenceNumber}") : await JournalFor(prefix + p.ReceiptNumber);
             var kind = p.PaymentType switch { PaymentType.CreditNote => "Credit note", PaymentType.DebitNote => "Debit note", _ => sponsorPay != null ? "Sponsor receipt" : "Receipt" };
             var inv = p.StudentInvoice;
@@ -460,7 +460,14 @@ namespace SchoolWebApp.API.Controllers.Finance
         private record Source(string Type, int Id, string Reference, string? Party);
 
         // Auto-posted journals carry their document's number after a prefix: INV-JNL-<invoice>,
-        // PAY-JNL- / CN-JNL-<receipt>, EXP-JNL-<expense>, SP-JNL-<sponsor payment>.
+        // PAY-JNL- / CN-JNL- / DN-JNL-<receipt>, EXP-JNL-<expense>, SP-JNL-<sponsor payment>.
+        private static string JournalPrefix(PaymentType type) => type switch
+        {
+            PaymentType.CreditNote => "CN-JNL-",
+            PaymentType.DebitNote => SchoolWebApp.API.Services.DebitNotePosting.Prefix,
+            _ => "PAY-JNL-"
+        };
+
         private async Task<Dictionary<string, Source>> ResolveSources(IEnumerable<string> references)
         {
             var refs = references.Distinct().ToList();
@@ -473,11 +480,11 @@ namespace SchoolWebApp.API.Controllers.Finance
                              .Select(i => new { i.Id, i.InvoiceNumber, i.Student!.FullName }).ToListAsync())
                     result[$"INV-JNL-{i.InvoiceNumber}"] = new Source("invoice", i.Id, i.InvoiceNumber, i.FullName);
 
-            var receipts = After("PAY-JNL-").Concat(After("CN-JNL-")).ToList();
+            var receipts = After("PAY-JNL-").Concat(After("CN-JNL-")).Concat(After(SchoolWebApp.API.Services.DebitNotePosting.Prefix)).ToList();
             if (receipts.Count > 0)
                 foreach (var p in await _db.Payments.AsNoTracking().Where(p => receipts.Contains(p.ReceiptNumber))
                              .Select(p => new { p.Id, p.ReceiptNumber, p.PaymentType, p.Student!.FullName }).ToListAsync())
-                    result[(p.PaymentType == PaymentType.Receipt ? "PAY-JNL-" : "CN-JNL-") + p.ReceiptNumber] =
+                    result[JournalPrefix(p.PaymentType) + p.ReceiptNumber] =
                         new Source("payment", p.Id, p.ReceiptNumber, p.FullName);
 
             var exp = After("EXP-JNL-");

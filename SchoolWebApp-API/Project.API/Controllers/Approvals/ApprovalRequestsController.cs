@@ -26,11 +26,14 @@ namespace SchoolWebApp.API.Controllers.Approvals
         private readonly ILogger<ApprovalRequestsController> _logger;
         private readonly TeachingDocumentService _teachingDocs;
         private readonly PayrollApprovalService _payroll;
+        private readonly SchoolWebApp.API.Services.DebitNotePosting _debitNotes;
 
         public ApprovalRequestsController(ApplicationDbContext db, IMapper mapper,
             UserManager<AppUser> userManager, ILogger<ApprovalRequestsController> logger,
-            TeachingDocumentService teachingDocs, PayrollApprovalService payroll)
+            TeachingDocumentService teachingDocs, PayrollApprovalService payroll,
+            SchoolWebApp.API.Services.DebitNotePosting debitNotes)
         {
+            _debitNotes = debitNotes;
             _payroll = payroll;
             _db = db;
             _mapper = mapper;
@@ -451,6 +454,7 @@ namespace SchoolWebApp.API.Controllers.Approvals
                     else if (balance > 0 && invoice.PaidAmount > 0) invoice.Status = InvoiceStatus.PartiallyPaid;
                     else invoice.Status = InvoiceStatus.Unpaid;
                 }
+                await _debitNotes.RemoveAsync(note);
             }
             note.ApprovalStatus = PaymentApprovalStatus.Draft;
             await _db.SaveChangesAsync();
@@ -613,6 +617,7 @@ namespace SchoolWebApp.API.Controllers.Approvals
                     else if (balance > 0) invoice.Status = InvoiceStatus.Unpaid;
                 }
                 await _db.SaveChangesAsync();
+                await _debitNotes.PostAsync(note);
             }
             else
             {

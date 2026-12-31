@@ -20,10 +20,12 @@ namespace SchoolWebApp.API.Controllers.Finance
         private readonly ILogger<PaymentsController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly SchoolWebApp.API.Services.DebitNotePosting _debitNotes;
 
-        public PaymentsController(ILogger<PaymentsController> logger, IUnitOfWork unitOfWork, IMapper mapper)
+        public PaymentsController(ILogger<PaymentsController> logger, IUnitOfWork unitOfWork, IMapper mapper,
+            SchoolWebApp.API.Services.DebitNotePosting debitNotes)
         {
-            _logger = logger; _unitOfWork = unitOfWork; _mapper = mapper;
+            _logger = logger; _unitOfWork = unitOfWork; _mapper = mapper; _debitNotes = debitNotes;
         }
 
         [HttpGet]
@@ -274,6 +276,7 @@ namespace SchoolWebApp.API.Controllers.Finance
                     _unitOfWork.StudentInvoices.Update(invoice);
                 }
                 await _unitOfWork.SaveChangesAsync();
+                await _debitNotes.PostAsync(note);
             }
 
             return Ok(new { message = "Note approved and applied." });

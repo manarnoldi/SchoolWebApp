@@ -227,6 +227,7 @@ namespace Project.API.Extensions
             services.AddSingleton<SchoolWebApp.API.Licensing.LicenceService>();
             services.AddScoped<SchoolWebApp.API.Services.MenuAccessService>();
             services.AddScoped<SchoolWebApp.API.Services.SponsorAllocator>();
+            services.AddScoped<SchoolWebApp.API.Services.DebitNotePosting>();
             services.AddScoped<SchoolWebApp.API.Services.AccountingPeriodService>();
             services.AddScoped<SchoolWebApp.API.Services.PayrollApprovalService>();
             services.AddScoped<SchoolWebApp.API.Services.P9Service>();
