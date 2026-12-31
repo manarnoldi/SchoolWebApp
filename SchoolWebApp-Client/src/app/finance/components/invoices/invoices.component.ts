@@ -180,13 +180,11 @@ export class FinanceInvoicesComponent implements OnInit {
 
     filtered = (): StudentInvoice[] => {
         let q = this.filterStudentSearch.trim().toLowerCase();
-        // An invoice number (OB-2026-939, INV-...) names one invoice, so it is looked for in every year and term.
-        let byNumber = /^[a-z]+-/.test(q) && this.invoices.some((i) => (i.invoiceNumber || '').toLowerCase().includes(q));
         return this.invoices.filter((i) => {
-            if (byNumber) return (i.invoiceNumber || '').toLowerCase().includes(q);
-            if (this.filterYearId != null && i.academicYearId != this.filterYearId) return false;
+            // A search looks in every year and term: whoever types a name or a number wants it found.
+            if (!q && this.filterYearId != null && i.academicYearId != this.filterYearId) return false;
             // An invoice for no one term (an opening balance) shows whichever term of its year is picked.
-            if (this.filterSessionId != null && i.sessionId != null && i.sessionId != this.filterSessionId) return false;
+            if (!q && this.filterSessionId != null && i.sessionId != null && i.sessionId != this.filterSessionId) return false;
             if (this.filterStatus != null && i.status != this.filterStatus) return false;
             if (this.filterSponsor === 'any' && !i.sponsoredAmount) return false;
             if (this.filterSponsor === 'none' && i.sponsoredAmount) return false;

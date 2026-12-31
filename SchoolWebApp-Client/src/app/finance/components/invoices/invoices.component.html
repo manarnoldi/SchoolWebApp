@@ -292,7 +292,7 @@
             <div class="col-md-2">
                 <label class="form-label mb-0" style="font-size:0.8rem;">Search</label>
                 <input class="form-control form-control-sm" [(ngModel)]="filterStudentSearch" placeholder="Name, Adm No or Invoice No"
-                    title="An invoice number is found in any year or term" />
+                    title="Looks in every year and term" />
             </div>
             <div class="col-auto">
                 <button class="btn btn-sm btn-outline-secondary" (click)="clearFilters()" title="Clear"><i class="fas fa-times"></i></button>
@@ -310,6 +310,7 @@
                 <div>
                     <strong><i class="fas fa-file-invoice me-1"></i> Student Invoices</strong>
                     <span class="badge bg-light text-dark ms-2">{{ filtered().length }}</span>
+                    <small class="ms-2" *ngIf="filterStudentSearch.trim()">found in all years and terms</small>
                 </div>
             </div>
             <div class="card-body p-0">
