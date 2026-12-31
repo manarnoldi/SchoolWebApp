@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SchoolWebApp.API.Services;
 using SchoolWebApp.Core.DTOs.Finance.Reports;
 using SchoolWebApp.Core.Entities.Finance;
 using SchoolWebApp.Core.Interfaces.IRepositories;
@@ -595,7 +596,7 @@ namespace SchoolWebApp.API.Controllers.Finance
             var allInvoices = (await _unitOfWork.StudentInvoices.Find(i => i.StudentId == studentId && i.Status != InvoiceStatus.Cancelled,
                 includeProperties: "AcademicYear,Session,Items.FeeCategory,Items.Sponsorship.Sponsor")).ToList();
             var allPayments = (await _unitOfWork.Payments.Find(p => p.StudentId == studentId && p.ApprovalStatus == PaymentApprovalStatus.Approved,
-                includeProperties: "StudentInvoice,BankAccount,SponsorPayment.Sponsor")).ToList();
+                includeProperties: "StudentInvoice,BankAccount,SponsorPayment.Sponsor,Allocations")).ToList();
             var invoices = allInvoices.Where(i => Within(i.InvoiceDate)).ToList();
             var payments = allPayments.Where(p => Within(p.PaymentDate)).ToList();
             var broughtForward = allInvoices.Where(i => Before(i.InvoiceDate)).Sum(i => i.TotalAmount - i.DiscountAmount)
@@ -659,9 +660,18 @@ namespace SchoolWebApp.API.Controllers.Finance
                     balance = broughtForward, createdBy = (string?)null, method = (string?)null, sourceType = "", sourceId = 0
                 });
 
+            // What the balance brought forward is made of, term by term, and what is still owed of each at the end of the
+            // period - a term cleared in the period stays on the second list, at nothing.
+            var owedBefore = start == null ? new List<FeesOwedBreakdown.Line>()
+                : FeesOwedBreakdown.Of(allInvoices, allPayments, start, broughtForward).Where(l => l.Amount != 0).ToList();
+            var stillOwed = FeesOwedBreakdown.Of(allInvoices, allPayments, end?.AddDays(1), running)
+                .Where(l => l.Amount != 0 || owedBefore.Any(b => b.Label == l.Label)).ToList();
+
             return Ok(new
             {
                 student = new { id = student.Id, upi = student.UPI, fullName = student.FullName },
+                broughtForwardLines = owedBefore,
+                stillOwedLines = stillOwed,
                 fromDate = start,
                 toDate = end,
                 academicYearId,

@@ -593,6 +593,11 @@ export class FinanceReportsComponent implements OnInit {
         this.syncStatementUrl();
     }
 
+    // The statement's columns added up as listed, the balance brought forward included.
+    statementTotal(side: 'debit' | 'credit'): number {
+        return this.studentStatement.transactions.reduce((n: number, t: any) => n + (+t[side] || 0), 0);
+    }
+
     getStatementYearName(): string {
         if (!this.studentStatement?.academicYearId) return 'All Years';
         let y = this.academicYears.find((yr: any) => yr.id == this.studentStatement.academicYearId);
