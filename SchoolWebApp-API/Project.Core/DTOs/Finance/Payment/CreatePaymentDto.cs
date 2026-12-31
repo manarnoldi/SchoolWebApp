@@ -9,6 +9,12 @@ namespace SchoolWebApp.Core.DTOs.Finance.Payment
         public decimal Amount { get; set; }
     }
 
+    public class PaymentInvoiceShareDto
+    {
+        public int StudentInvoiceId { get; set; }
+        public decimal Amount { get; set; }
+    }
+
     public class CreatePaymentDto
     {
         [StringLength(50)]
@@ -26,6 +32,9 @@ namespace SchoolWebApp.Core.DTOs.Finance.Payment
         [StringLength(100)]
         public string? TransactionReference { get; set; }
 
+        [StringLength(150)]
+        public string? PaidBy { get; set; }
+
         public int? BankAccountId { get; set; }
 
         [StringLength(500)]
@@ -35,5 +44,8 @@ namespace SchoolWebApp.Core.DTOs.Finance.Payment
         public string? Reason { get; set; }
 
         public List<PaymentItemAllocationDto>? ItemAllocations { get; set; }
+
+        // The payment put on several invoices, in the order they are to be paid; adds up to Amount.
+        public List<PaymentInvoiceShareDto>? Invoices { get; set; }
     }
 }

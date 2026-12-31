@@ -28,6 +28,7 @@ namespace SchoolWebApp.Core.DTOs.Finance.Payment
         public string? BankAccountName { get; set; }
         public string? PaymentTypeLabel { get; set; }
         public string? OriginalReceiptNumber { get; set; }
+        public string? ReceiptGroup { get; set; }
         public int ApprovalStatus { get; set; }
         public string? ApprovalStatusLabel { get; set; }
 

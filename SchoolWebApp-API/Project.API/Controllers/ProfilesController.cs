@@ -226,7 +226,7 @@ namespace SchoolWebApp.API.Controllers
                     Balance = i.Total - i.Discount - i.Paid, i.Items })
                 .ToList();
 
-            var receipts = await _db.Payments.AsNoTracking()
+            var receipts = (await _db.Payments.AsNoTracking()
                 .Where(p => p.StudentId == id && p.PaymentType == SchoolWebApp.Core.Entities.Finance.PaymentType.Receipt
                     && p.ApprovalStatus == SchoolWebApp.Core.Entities.Finance.PaymentApprovalStatus.Approved)
                 .OrderByDescending(p => p.PaymentDate)
@@ -239,9 +239,32 @@ namespace SchoolWebApp.API.Controllers
                     Method = p.PaymentMethod.ToString(),
                     Reference = p.TransactionReference,
                     p.Description,
+                    p.PaidBy,
+                    p.ReceiptGroup,
                     InvoiceNumber = p.StudentInvoice != null ? p.StudentInvoice.InvoiceNumber : null
                 })
-                .ToListAsync();
+                .ToListAsync())
+                // One payment put on several invoices is one receipt, with a line for each.
+                .GroupBy(p => p.ReceiptGroup ?? $"#{p.Id}")
+                .Select(g =>
+                {
+                    var lines = g.OrderBy(p => p.Id).ToList();
+                    var p = lines[0];
+                    return new
+                    {
+                        p.Id,
+                        Number = p.ReceiptGroup ?? p.Number,
+                        p.Date,
+                        Amount = lines.Sum(l => l.Amount),
+                        p.Method,
+                        p.Reference,
+                        p.Description,
+                        p.PaidBy,
+                        InvoiceNumber = string.Join(", ", lines.Select(l => l.InvoiceNumber).Where(n => n != null)),
+                        Lines = lines.Select(l => new { l.InvoiceNumber, l.Amount }).ToList()
+                    };
+                })
+                .ToList();
 
             var structures = place == null ? new List<object>() : (await _db.FeeStructures.AsNoTracking()
                     .Where(fs => fs.IsActive && fs.AcademicYearId == place.AcademicYearId

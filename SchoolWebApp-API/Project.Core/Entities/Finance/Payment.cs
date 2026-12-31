@@ -57,6 +57,15 @@ namespace SchoolWebApp.Core.Entities.Finance
         [StringLength(100)]
         public string? TransactionReference { get; set; }
 
+        // Who handed the money over (a parent, guardian or anyone else), as given when it was received.
+        [StringLength(150)]
+        public string? PaidBy { get; set; }
+
+        // One payment put on several invoices is a receipt for each, tied together by this: the number the payer
+        // knows it by. Statements, printed receipts and messages show them as one. Empty for an ordinary receipt.
+        [StringLength(50)]
+        public string? ReceiptGroup { get; set; }
+
         public int? BankAccountId { get; set; }
         public Account? BankAccount { get; set; }
 

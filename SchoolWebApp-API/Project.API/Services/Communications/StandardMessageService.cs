@@ -177,11 +177,17 @@ namespace SchoolWebApp.API.Services.Communications
 
         public async Task<object> PaymentsAsync(PaymentMessageDto dto, CancellationToken ct = default)
         {
-            var payments = await _db.Payments.AsNoTracking()
-                .Where(p => dto.PaymentIds.Contains(p.Id) && p.PaymentType == PaymentType.Receipt
+            // A payment put on several invoices is one receipt to the parents, whichever of its parts was picked.
+            var groups = await _db.Payments.AsNoTracking().Where(p => dto.PaymentIds.Contains(p.Id) && p.ReceiptGroup != null)
+                .Select(p => p.ReceiptGroup!).Distinct().ToListAsync(ct);
+            var payments = (await _db.Payments.AsNoTracking()
+                .Where(p => (dto.PaymentIds.Contains(p.Id) || (p.ReceiptGroup != null && groups.Contains(p.ReceiptGroup))) && p.PaymentType == PaymentType.Receipt
                             && p.ApprovalStatus == PaymentApprovalStatus.Approved)
-                .Select(p => new { p.Id, p.StudentId, p.ReceiptNumber, p.Amount, SponsorName = p.SponsorPayment != null ? p.SponsorPayment.Sponsor!.Name : null })
-                .ToListAsync(ct);
+                .Select(p => new { p.Id, p.StudentId, p.ReceiptNumber, p.ReceiptGroup, p.Amount, SponsorName = p.SponsorPayment != null ? p.SponsorPayment.Sponsor!.Name : null })
+                .ToListAsync(ct))
+                .GroupBy(p => p.ReceiptGroup ?? $"#{p.Id}")
+                .Select(g => { var p = g.First(); return new { p.StudentId, ReceiptNumber = p.ReceiptGroup ?? p.ReceiptNumber, Amount = g.Sum(x => x.Amount), p.SponsorName }; })
+                .ToList();
             if (payments.Count == 0) throw new CommunicationException("Only approved receipts can be acknowledged.");
             // A sponsor's receipt tells the parents the sponsor paid, so it has its own template; the two are sent apart.
             var bySponsor = payments.Any(p => p.SponsorName != null);

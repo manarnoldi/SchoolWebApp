@@ -4494,6 +4494,10 @@ namespace SchoolWebApp.Infrastructure.Migrations
                     b.Property<int?>("OriginalPaymentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("PaidBy")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
                     b.Property<DateTime>("PaymentDate")
                         .HasColumnType("datetime(6)");
 
@@ -4506,6 +4510,10 @@ namespace SchoolWebApp.Infrastructure.Migrations
                     b.Property<string>("Reason")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
+
+                    b.Property<string>("ReceiptGroup")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<string>("ReceiptNumber")
                         .IsRequired()

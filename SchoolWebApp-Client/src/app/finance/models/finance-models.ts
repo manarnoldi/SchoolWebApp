@@ -117,6 +117,10 @@ export class Payment extends ResourceModel<Payment> {
     public amount?: number;
     public paymentMethod?: PaymentMethod;
     public transactionReference?: string;
+    // Who handed the money over.
+    public paidBy?: string;
+    // The number shared by the receipts of one payment put on several invoices.
+    public receiptGroup?: string;
     public bankAccountId?: number | null;
     public bankAccountName?: string;
     public description?: string;

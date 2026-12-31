@@ -624,8 +624,18 @@ namespace SchoolWebApp.API.Controllers.Finance
                 transactions.Add((inv.InvoiceDate, "Invoice", inv.InvoiceNumber, itemDesc, Charged(inv), 0m, inv.CreatedBy, null, "invoice", inv.Id));
             }
 
+            // One payment put on several invoices is several receipts; the payer made one, so it shows as one.
+            foreach (var g in payments.Where(p => p.PaymentType == PaymentType.Receipt && p.ReceiptGroup != null).GroupBy(p => p.ReceiptGroup!))
+            {
+                var first = g.OrderBy(p => p.Id).First();
+                var on = $"On {string.Join(", ", g.OrderBy(p => p.Id).Select(p => $"{p.StudentInvoice?.InvoiceNumber} {p.Amount:N0}"))}";
+                transactions.Add((first.PaymentDate, "Receipt", g.Key, string.IsNullOrEmpty(first.Description) ? on : $"{first.Description} ({on})",
+                    0m, g.Sum(p => p.Amount), first.CreatedBy, FinanceDrilldownController.Label(first.PaymentMethod), "payment", first.Id));
+            }
+
             foreach (var p in payments)
             {
+                if (p.PaymentType == PaymentType.Receipt && p.ReceiptGroup != null) continue;
                 if (p.PaymentType == PaymentType.Receipt)
                     transactions.Add((p.PaymentDate, p.SponsorPaymentId != null ? "Sponsor payment" : "Receipt", p.ReceiptNumber, p.Description ?? "", 0m, p.Amount, p.CreatedBy, FinanceDrilldownController.Label(p.PaymentMethod), "payment", p.Id));
                 else if (p.PaymentType == PaymentType.CreditNote)

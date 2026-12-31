@@ -12,6 +12,7 @@ import {AcademicYearsService} from '@/school/services/academic-years.service';
 import {SessionsService} from '@/class/services/sessions.service';
 import {SchoolClassesService} from '@/class/services/school-classes.service';
 import {StudentClassService} from '@/students/services/student-class.service';
+import {StudentParentsService} from '@/students/services/student-parents.service';
 import {Status} from '@/core/enums/status';
 import {formatDate} from '@angular/common';
 import {StandardMessageSender} from '@/communications/services/standard-message-sender.service';
@@ -45,6 +46,9 @@ export class PaymentsComponent implements OnInit {
     studentPayments: Payment[] = [];
     allStudentInvoices: Map<number, StudentInvoice> = new Map();
     showOtherYears = false;
+    // Where the payment goes: over the invoices oldest first, or this year's fees first (an old balance being talked
+    // over with the parent), or to one invoice (its id), or nowhere yet (null).
+    applyTo: 'oldest' | 'thisYear' | number | null = null;
     bankAccounts: Account[] = [];
     item: Payment = new Payment();
     showForm = false;
@@ -105,6 +109,7 @@ export class PaymentsComponent implements OnInit {
         private sessionSvc: SessionsService,
         private classSvc: SchoolClassesService,
         private studentClassSvc: StudentClassService,
+        private studentParentsSvc: StudentParentsService,
         private authSvc: AuthService,
         private approvalSvc: ApprovalService,
         private route: ActivatedRoute,
@@ -394,9 +399,11 @@ export class PaymentsComponent implements OnInit {
 
     onStudentChange = () => {
         this.item.studentInvoiceId = null;
+        this.applyTo = null;
         this.studentInvoices = [];
         this.invoicesLoaded = false;
         this.studentPayments = [];
+        this.parentNames = [];
         this.showOtherYears = false;
         this.selectedInvoice = null;
         this.itemAllocations = [];
@@ -404,6 +411,12 @@ export class PaymentsComponent implements OnInit {
         // Everything the student owes, whatever term it is from, oldest first - and the oldest
         // picked, so arrears are cleared first and a payment is not left unallocated by oversight.
         let studentId = this.item.studentId;
+        this.studentParentsSvc.get('/students/studentParents/' + studentId).subscribe({
+            next: (links: any) => {
+                if (this.item.studentId === studentId) this.parentNames = (links || []).map((l: any) => l.parent?.fullName).filter((n: any) => !!n);
+            },
+            error: () => {}
+        });
         // The payments are fetched now rather than taken from the list, which may be older than one just entered elsewhere.
         forkJoin([
             this.invoiceSvc.get('/studentInvoices/byStudentId/' + studentId),
@@ -419,11 +432,55 @@ export class PaymentsComponent implements OnInit {
                     .filter((i) => (i.balance || 0) > 0 && i.status !== InvoiceStatus.Cancelled)
                     .sort((a, b) => new Date(a.invoiceDate as any).getTime() - new Date(b.invoiceDate as any).getTime());
                 this.invoicesLoaded = true;
-                this.item.studentInvoiceId = this.studentInvoices[0]?.id ?? null;
-                this.onInvoiceChange();
+                this.applyTo = this.studentInvoices.length > 1 ? 'oldest' : +(this.studentInvoices[0]?.id ?? 0) || null;
+                this.onApplyToChange();
             },
             error: () => {}
         });
+    };
+
+    onApplyToChange = () => {
+        this.item.studentInvoiceId = typeof this.applyTo === 'number' ? this.applyTo : null;
+        this.onInvoiceChange();
+    };
+
+    // "This year's fees first" is a choice only when both this year and earlier ones are owed.
+    canPutThisYearFirst = (): boolean => this.owedBefore() > 0 && this.totalOwed() - this.owedBefore() > 0;
+
+    // The payment over the invoices, in the order chosen. What is beyond everything owed stays on the last invoice.
+    spread = (): {invoice: StudentInvoice; amount: number; ahead: number}[] => {
+        if (this.applyTo !== 'oldest' && this.applyTo !== 'thisYear') return [];
+        let order = this.applyTo === 'oldest' ? this.studentInvoices : [
+            ...this.studentInvoices.filter((i) => !this.isFromBefore(i)),
+            ...this.studentInvoices.filter((i) => this.isFromBefore(i))
+        ];
+        // In cents, so the parts always add up to the payment.
+        let left = Math.round((+this.item.amount! || 0) * 100);
+        let rows = order.map((invoice) => {
+            let amount = Math.min(left, Math.round((+invoice.balance! || 0) * 100));
+            left -= amount;
+            return {invoice, amount, ahead: 0};
+        });
+        if (left > 0 && rows.length) {
+            rows[rows.length - 1].amount += left;
+            rows[rows.length - 1].ahead = left;
+        }
+        return rows.map((r) => ({...r, amount: r.amount / 100, ahead: r.ahead / 100}));
+    };
+
+    // Money beyond the balance of the one invoice picked.
+    beyondInvoice = (): number => {
+        let inv = typeof this.applyTo === 'number' ? this.studentInvoices.find((i) => +i.id === this.applyTo) : null;
+        return inv ? Math.max(0, (+this.item.amount! || 0) - (+inv.balance! || 0)) : 0;
+    };
+
+    // Names to offer for Paid by: the student's parents, and whoever has paid before.
+    parentNames: string[] = [];
+    payers = (): string[] => [...new Set([...this.parentNames, ...this.studentPayments.map((p) => p.paidBy)].filter((n): n is string => !!n))];
+
+    private isFromBefore = (i: StudentInvoice): boolean => {
+        let start = this.daysOf(this.formYearId, null)?.[0];
+        return !!start && i.academicYearId != this.formYearId && formatDate(i.invoiceDate as any, 'yyyy-MM-dd', 'en') < start;
     };
 
     // A payment is this year's if it was made in the year picked or is on one of its invoices.
@@ -446,19 +503,17 @@ export class PaymentsComponent implements OnInit {
     // The term a payment's invoice is for; an opening balance is from before the system was used.
     paidFor = (p: Payment): string => {
         let inv = p.studentInvoiceId ? this.allStudentInvoices.get(+p.studentInvoiceId) : null;
-        if (!inv) return 'Unallocated';
+        return inv ? this.invoiceFor(inv) : 'Unallocated';
+    };
+
+    invoiceFor = (inv: StudentInvoice): string => {
         return inv.sessionName ? `${inv.sessionName} ${inv.academicYearName}` : (inv.invoiceNumber || '').startsWith('OB-') ? 'Opening balance' : inv.academicYearName || '';
     };
 
     formYearName = (): string => this.academicYears.find((y: any) => y.id == this.formYearId)?.name || '';
 
     // What is owed on invoices of years before the one picked.
-    owedBefore = (): number => {
-        let start = this.daysOf(this.formYearId, null)?.[0];
-        return !start ? 0 : this.studentInvoices
-            .filter((i) => i.academicYearId != this.formYearId && formatDate(i.invoiceDate as any, 'yyyy-MM-dd', 'en') < start!)
-            .reduce((s, i) => s + (+i.balance! || 0), 0);
-    };
+    owedBefore = (): number => this.studentInvoices.filter(this.isFromBefore).reduce((s, i) => s + (+i.balance! || 0), 0);
 
     totalOwed = (): number => this.studentInvoices.reduce((s, i) => s + (+i.balance! || 0), 0);
 
@@ -537,6 +592,9 @@ export class PaymentsComponent implements OnInit {
                 .filter((a) => +a.allocation > 0)
                 .map((a) => ({InvoiceItemId: a.invoiceItemId, Amount: +a.allocation}));
         }
+        let parts = this.spread().filter((r) => r.amount > 0);
+        if (parts.length === 1) payload.studentInvoiceId = +parts[0].invoice.id;
+        else if (parts.length > 1) payload.invoices = parts.map((r) => ({studentInvoiceId: +r.invoice.id, amount: r.amount}));
         this.svc.create('/payments', new Payment(payload)).subscribe({
             next: (saved: any) => {
                 this.toastr.success('Payment recorded.');

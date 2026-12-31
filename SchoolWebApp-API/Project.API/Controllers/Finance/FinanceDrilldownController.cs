@@ -241,6 +241,8 @@ namespace SchoolWebApp.API.Controllers.Finance
                 Field(p.PaymentType == PaymentType.Receipt && sponsorPay == null ? "Received from" : "Student", $"{p.Student?.UPI} - {p.Student?.FullName}",
                     new { kind = "statement", studentId = p.StudentId, academicYearId = inv?.AcademicYearId }),
                 Field("For invoice", inv?.InvoiceNumber, p.StudentInvoiceId == null ? null : Doc("invoice", p.StudentInvoiceId.Value)),
+                Field("Paid by", p.PaidBy),
+                Field("Part of receipt", p.ReceiptGroup),
                 Field("Original receipt", p.OriginalPayment?.ReceiptNumber, p.OriginalPaymentId == null ? null : Doc("payment", p.OriginalPaymentId.Value)),
                 Field("Method", Label(p.PaymentMethod)), Field("Transaction ref", p.TransactionReference),
                 Field("Paid into", p.BankAccount == null ? null : $"{p.BankAccount.Code} - {p.BankAccount.Name}",

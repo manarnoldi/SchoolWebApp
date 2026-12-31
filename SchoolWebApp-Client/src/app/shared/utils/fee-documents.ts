@@ -99,9 +99,9 @@ export function invoiceDoc(school: FeeSchool, st: FeeStudent, inv: any): string 
 /** A payment receipt. */
 export function receiptDoc(school: FeeSchool, st: FeeStudent, r: any, balanceAfter?: number | null): string {
     return `<div class="doc">${letterhead(school)}<div class="title">Official receipt</div>
-        ${studentMeta(st, [['Receipt No.', r.number], ['Date', date(r.date)], ['Paid by', r.method], ['Reference', r.reference || '-']])}
+        ${studentMeta(st, [['Receipt No.', r.number], ['Date', date(r.date)], ...(r.paidBy ? [['Paid by', r.paidBy] as [string, any]] : []), ['Method', r.method], ['Reference', r.reference || '-']])}
         <table><thead><tr><th>Description</th><th>Invoice</th><th class="n">Amount</th></tr></thead>
-        <tbody><tr><td>${esc(r.description || 'School fees')}</td><td>${esc(r.invoiceNumber || '-')}</td><td class="n">${money(r.amount)}</td></tr>
+        <tbody>${(r.lines?.length > 1 ? r.lines : [r]).map((l: any) => `<tr><td>${esc(r.description || 'School fees')}</td><td>${esc(l.invoiceNumber || '-')}</td><td class="n">${money(l.amount)}</td></tr>`).join('')}
             <tr class="total"><td colspan="2">Amount received</td><td class="n">${money(r.amount)}</td></tr></tbody></table>
         ${balanceAfter !== null && balanceAfter !== undefined
             ? `<div class="balance ${balanceAfter > 0 ? 'due' : 'clear'}">Current fee balance: ${money(Math.abs(balanceAfter))}${balanceAfter < 0 ? ' (in credit)' : ''}</div>` : ''}

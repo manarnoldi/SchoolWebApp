@@ -68,26 +68,76 @@ namespace SchoolWebApp.API.Controllers.Finance
         public async Task<IActionResult> Create(CreatePaymentDto model)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (model.Invoices != null && model.Invoices.Count > 0) return await CreateOnInvoices(model);
             var payment = _mapper.Map<Payment>(model);
             if (string.IsNullOrEmpty(payment.ReceiptNumber))
                 payment.ReceiptNumber = $"RCP-{DateTime.Now:yyyyMMddHHmmssfff}";
             _unitOfWork.Payments.Create(payment);
+            await ApplyToInvoice(payment, model.ItemAllocations);
+            await _unitOfWork.SaveChangesAsync();
 
-            // Update invoice paid amount + apportion to items
-            if (model.StudentInvoiceId.HasValue)
+            await AutoPostPaymentJournal(payment);
+
+            return Ok(_mapper.Map<PaymentDto>(payment));
+        }
+
+        /// <summary>
+        /// One payment put on several invoices: a receipt for each, numbered -1, -2 ... after the payment's own number,
+        /// which ties them together (ReceiptGroup). Saved together or not at all. Money beyond everything owed stays on
+        /// the last invoice, as it does on an ordinary receipt.
+        /// </summary>
+        private async Task<IActionResult> CreateOnInvoices(CreatePaymentDto model)
+        {
+            var shares = model.Invoices!;
+            if (shares.Any(s => s.Amount <= 0) || shares.Select(s => s.StudentInvoiceId).Distinct().Count() != shares.Count
+                || shares.Sum(s => s.Amount) != model.Amount)
+                return BadRequest(new { message = "The amounts put on the invoices must add up to the payment." });
+            for (var i = 0; i < shares.Count; i++)
             {
-                var invoice = await _unitOfWork.StudentInvoices.GetByIdWithDetails(model.StudentInvoiceId.Value);
+                var invoice = await _unitOfWork.StudentInvoices.GetByIdWithDetails(shares[i].StudentInvoiceId);
+                if (invoice == null || invoice.StudentId != model.StudentId || invoice.Status == InvoiceStatus.Cancelled)
+                    return BadRequest(new { message = "One of the invoices is not this student's, or has been cancelled." });
+                var open = invoice.TotalAmount - invoice.PaidAmount - invoice.DiscountAmount;
+                if (open <= 0 || (i < shares.Count - 1 && shares[i].Amount > open))
+                    return BadRequest(new { message = $"The balance of {invoice.InvoiceNumber} has changed since the student was picked. Pick the student again." });
+            }
+
+            var number = string.IsNullOrWhiteSpace(model.ReceiptNumber) ? $"RCP-{DateTime.Now:yyyyMMddHHmmssfff}" : model.ReceiptNumber.Trim();
+            if (number.Length > 47) return BadRequest(new { message = "The receipt number is too long." });
+            var receipts = new List<Payment>();
+            for (var i = 0; i < shares.Count; i++)
+            {
+                var receipt = _mapper.Map<Payment>(model);
+                receipt.StudentInvoiceId = shares[i].StudentInvoiceId;
+                receipt.Amount = shares[i].Amount;
+                receipt.ReceiptNumber = shares.Count == 1 ? number : $"{number}-{i + 1}";
+                receipt.ReceiptGroup = shares.Count == 1 ? null : number;
+                _unitOfWork.Payments.Create(receipt);
+                await ApplyToInvoice(receipt, null);
+                receipts.Add(receipt);
+            }
+            await _unitOfWork.SaveChangesAsync();
+            foreach (var receipt in receipts) await AutoPostPaymentJournal(receipt);
+            return Ok(_mapper.Map<PaymentDto>(receipts[0]));
+        }
+
+        /// <summary>Adds the payment to its invoice's paid amount and spreads it over the invoice's fee lines.</summary>
+        private async Task ApplyToInvoice(Payment payment, List<PaymentItemAllocationDto>? itemAllocations)
+        {
+            if (payment.StudentInvoiceId.HasValue)
+            {
+                var invoice = await _unitOfWork.StudentInvoices.GetByIdWithDetails(payment.StudentInvoiceId.Value);
                 if (invoice != null)
                 {
-                    invoice.PaidAmount += model.Amount;
+                    invoice.PaidAmount += payment.Amount;
 
                     // Apportion to invoice items
                     var allocations = new List<PaymentAllocation>();
 
-                    if (model.ItemAllocations != null && model.ItemAllocations.Count > 0)
+                    if (itemAllocations != null && itemAllocations.Count > 0)
                     {
                         // Manual mode: apply user-specified allocations
-                        foreach (var alloc in model.ItemAllocations)
+                        foreach (var alloc in itemAllocations)
                         {
                             var item = invoice.Items.FirstOrDefault(i => i.Id == alloc.InvoiceItemId);
                             if (item != null)
@@ -104,7 +154,7 @@ namespace SchoolWebApp.API.Controllers.Finance
                     else
                     {
                         // Auto mode: distribute by fee category rank (lowest rank = highest priority)
-                        var remaining = model.Amount;
+                        var remaining = payment.Amount;
                         var catIds = invoice.Items.Select(i => i.FeeCategoryId).Distinct().ToList();
                         var categories = new Dictionary<int, int>();
                         foreach (var catId in catIds)
@@ -143,12 +193,6 @@ namespace SchoolWebApp.API.Controllers.Finance
                     _unitOfWork.StudentInvoices.Update(invoice);
                 }
             }
-
-            await _unitOfWork.SaveChangesAsync();
-
-            await AutoPostPaymentJournal(payment);
-
-            return Ok(_mapper.Map<PaymentDto>(payment));
         }
 
         [HttpPost("{id}/creditNote")]
