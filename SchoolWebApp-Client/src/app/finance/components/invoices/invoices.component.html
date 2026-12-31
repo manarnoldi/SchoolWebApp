@@ -290,8 +290,9 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label mb-0" style="font-size:0.8rem;">Student</label>
-                <input class="form-control form-control-sm" [(ngModel)]="filterStudentSearch" placeholder="Name or Adm No" />
+                <label class="form-label mb-0" style="font-size:0.8rem;">Search</label>
+                <input class="form-control form-control-sm" [(ngModel)]="filterStudentSearch" placeholder="Name, Adm No or Invoice No"
+                    title="An invoice number is found in any year or term" />
             </div>
             <div class="col-auto">
                 <button class="btn btn-sm btn-outline-secondary" (click)="clearFilters()" title="Clear"><i class="fas fa-times"></i></button>

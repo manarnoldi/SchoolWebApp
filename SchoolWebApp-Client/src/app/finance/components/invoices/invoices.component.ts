@@ -179,20 +179,25 @@ export class FinanceInvoicesComponent implements OnInit {
         [...new Set(this.invoices.flatMap((i) => (i.sponsorName ? i.sponsorName.split(', ') : [])))].sort();
 
     filtered = (): StudentInvoice[] => {
+        let q = this.filterStudentSearch.trim().toLowerCase();
+        // An invoice number (OB-2026-939, INV-...) names one invoice, so it is looked for in every year and term.
+        let byNumber = /^[a-z]+-/.test(q) && this.invoices.some((i) => (i.invoiceNumber || '').toLowerCase().includes(q));
         return this.invoices.filter((i) => {
+            if (byNumber) return (i.invoiceNumber || '').toLowerCase().includes(q);
             if (this.filterYearId != null && i.academicYearId != this.filterYearId) return false;
-            if (this.filterSessionId != null && i.sessionId != this.filterSessionId) return false;
+            // An invoice for no one term (an opening balance) shows whichever term of its year is picked.
+            if (this.filterSessionId != null && i.sessionId != null && i.sessionId != this.filterSessionId) return false;
             if (this.filterStatus != null && i.status != this.filterStatus) return false;
             if (this.filterSponsor === 'any' && !i.sponsoredAmount) return false;
             if (this.filterSponsor === 'none' && i.sponsoredAmount) return false;
             if (this.filterSponsor && this.filterSponsor !== 'any' && this.filterSponsor !== 'none'
                 && !(i.sponsorName || '').split(', ').includes(this.filterSponsor)) return false;
             if (this.filterClassId != null && !this.filterClassStudentIds.has(+i.studentId!)) return false;
-            if (this.filterStudentSearch) {
-                let q = this.filterStudentSearch.toLowerCase();
+            if (q) {
                 let name = (i.studentName || '').toLowerCase();
                 let upi = (i.studentUPI || '').toLowerCase();
-                if (!name.includes(q) && !upi.includes(q)) return false;
+                let number = (i.invoiceNumber || '').toLowerCase();
+                if (!name.includes(q) && !upi.includes(q) && !number.includes(q)) return false;
             }
             return true;
         });
