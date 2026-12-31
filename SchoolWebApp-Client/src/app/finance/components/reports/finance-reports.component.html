@@ -811,12 +811,12 @@
                         <strong><i class="fas fa-user me-1"></i> {{ studentStatement.student.upi }} - {{ studentStatement.student.fullName }}</strong>
                     </div>
                     <div class="card-body p-2">
-                        <div class="row g-1" style="font-size:0.85rem;">
-                            <div class="col-md-3" *ngIf="studentStatement.broughtForward"><small class="text-muted d-block">Brought Forward</small><strong>{{ studentStatement.broughtForward | number:'1.2-2' }}</strong></div>
-                            <div class="col-md-3"><small class="text-muted d-block">Total Invoiced</small><strong class="text-primary">{{ studentStatement.totalInvoiced | number:'1.2-2' }}</strong></div>
-                            <div class="col-md-3"><small class="text-muted d-block">Total Paid</small><strong class="text-success">{{ studentStatement.totalPaid | number:'1.2-2' }}</strong></div>
-                            <div class="col-md-3"><small class="text-muted d-block">Closing Balance</small><strong [ngClass]="studentStatement.balance > 0 ? 'text-danger' : 'text-success'">{{ studentStatement.balance | number:'1.2-2' }}</strong></div>
-                            <div class="col-md-3"><small class="text-muted d-block">Transactions</small><strong>{{ studentStatement.transactions.length }}</strong></div>
+                        <div class="row g-1 statement-summary" style="font-size:0.85rem;">
+                            <div class="col-6 col-md" *ngIf="studentStatement.broughtForward"><small class="text-muted d-block">Brought Forward</small><strong>{{ studentStatement.broughtForward | number:'1.2-2' }}</strong></div>
+                            <div class="col-6 col-md"><small class="text-muted d-block">Total Invoiced</small><strong class="text-primary">{{ studentStatement.totalInvoiced | number:'1.2-2' }}</strong></div>
+                            <div class="col-6 col-md"><small class="text-muted d-block">Total Paid</small><strong class="text-success">{{ studentStatement.totalPaid | number:'1.2-2' }}</strong></div>
+                            <div class="col-6 col-md"><small class="text-muted d-block">Closing Balance</small><strong [ngClass]="studentStatement.balance > 0 ? 'text-danger' : 'text-success'">{{ studentStatement.balance | number:'1.2-2' }}</strong></div>
+                            <div class="col-6 col-md"><small class="text-muted d-block">Transactions</small><strong>{{ studentStatement.transactions.length }}</strong></div>
                         </div>
                     </div>
                 </div>
@@ -843,8 +843,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <ng-container *ngFor="let t of studentStatement.transactions; index as i">
-                                <tr [class.drill-row]="t.sourceId" [class.fw-semibold]="!t.sourceId" (click)="openDocument(t.sourceType, t.sourceId)" [title]="t.sourceId ? 'Open' : ''">
+                                <tr *ngFor="let t of studentStatement.transactions; index as i" [class.drill-row]="t.sourceId" [class.fw-semibold]="!t.sourceId" (click)="openDocument(t.sourceType, t.sourceId)" [title]="t.sourceId ? 'Open' : ''">
                                     <td>{{ i + 1 }}</td>
                                     <td><small>{{ t.date | date:'mediumDate' }}</small></td>
                                     <td>
@@ -865,16 +864,6 @@
                                     <td class="text-end text-success">{{ t.credit ? (t.credit | number:'1.2-2') : '-' }}</td>
                                     <td class="text-end fw-bold" [ngClass]="t.balance > 0 ? 'text-danger' : 'text-success'">{{ t.balance | number:'1.2-2' }}</td>
                                 </tr>
-                                <!-- What the balance brought forward is made of; part of the line above, not added again -->
-                                <ng-container *ngIf="t.type === 'Balance b/f'">
-                                    <tr *ngFor="let l of studentStatement.broughtForwardLines">
-                                        <td colspan="4"></td>
-                                        <td colspan="2" class="ps-3"><small>{{ l.label }}</small></td>
-                                        <td class="text-end"><small>{{ l.amount | number:'1.2-2' }}</small></td>
-                                        <td colspan="3"></td>
-                                    </tr>
-                                </ng-container>
-                                </ng-container>
                                 <tr *ngIf="studentStatement.transactions.length === 0">
                                     <td colspan="10" class="text-center text-muted p-2"><i class="fas fa-info-circle"></i> No transactions found for the selected filters.</td>
                                 </tr>

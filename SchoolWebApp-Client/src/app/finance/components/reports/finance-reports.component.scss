@@ -85,3 +85,17 @@
     .ng-select-container .ng-value-container .ng-input { top: 0 !important; padding-left: 0.5rem; height: 100%; display: flex; align-items: center; }
     .ng-dropdown-panel { font-size: 0.875rem; }
 }
+
+// The statement's figures stay side by side on paper, where the page is narrower than
+// the width they stack at on a phone.
+@media print {
+    .statement-summary {
+        flex-wrap: nowrap;
+
+        > div {
+            flex: 1 0 0;
+            width: auto;
+            max-width: none;
+        }
+    }
+}

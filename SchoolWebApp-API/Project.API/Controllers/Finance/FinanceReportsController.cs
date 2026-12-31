@@ -674,17 +674,16 @@ namespace SchoolWebApp.API.Controllers.Finance
                     balance = broughtForward, createdBy = (string?)null, method = (string?)null, sourceType = "", sourceId = 0
                 });
 
-            // What the balance brought forward is made of, term by term, and what is still owed of each at the end of the
-            // period - a term cleared in the period stays on the second list, at nothing.
-            var owedBefore = start == null ? new List<FeesOwedBreakdown.Line>()
+            // What is still owed at the end of the period, term by term. A term brought forward and cleared in the
+            // period stays on the list, at nothing.
+            var broughtForwardTerms = start == null ? new List<FeesOwedBreakdown.Line>()
                 : FeesOwedBreakdown.Of(allInvoices, allPayments, start, broughtForward).Where(l => l.Amount != 0).ToList();
             var stillOwed = FeesOwedBreakdown.Of(allInvoices, allPayments, end?.AddDays(1), running)
-                .Where(l => l.Amount != 0 || owedBefore.Any(b => b.Label == l.Label)).ToList();
+                .Where(l => l.Amount != 0 || broughtForwardTerms.Any(b => b.Label == l.Label)).ToList();
 
             return Ok(new
             {
                 student = new { id = student.Id, upi = student.UPI, fullName = student.FullName },
-                broughtForwardLines = owedBefore,
                 stillOwedLines = stillOwed,
                 fromDate = start,
                 toDate = end,
