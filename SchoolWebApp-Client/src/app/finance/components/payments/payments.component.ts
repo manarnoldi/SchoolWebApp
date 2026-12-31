@@ -41,6 +41,10 @@ export class PaymentsComponent implements OnInit {
     studentInvoices: StudentInvoice[] = [];
     // The student's invoices have come back, so "no unpaid invoices" can be said for sure.
     invoicesLoaded = false;
+    // What the student has paid before, shown while a payment is taken: this year's, and any other on request.
+    studentPayments: Payment[] = [];
+    allStudentInvoices: Map<number, StudentInvoice> = new Map();
+    showOtherYears = false;
     bankAccounts: Account[] = [];
     item: Payment = new Payment();
     showForm = false;
@@ -275,17 +279,17 @@ export class PaymentsComponent implements OnInit {
     // The days of the year or term picked. A term runs to the day before the next one, the last to the end of the
     // year, and the first from its start - as the accounts count them - so holidays belong to a term too. Given as
     // the first day and the day after the last.
-    private filterDays(): [string, string] | null {
+    private daysOf(yearId: any, sessionId: any): [string, string] | null {
         let day = (d: any, plus = 0) => {
             let date = new Date(d);
             return formatDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + plus), 'yyyy-MM-dd', 'en');
         };
-        let year = this.academicYears.find((y: any) => y.id == this.filterYearId);
+        let year = this.academicYears.find((y: any) => y.id == yearId);
         if (!year) return null;
-        if (this.filterSessionId == null) return [day(year.startDate), day(year.endDate, 1)];
+        if (sessionId == null) return [day(year.startDate), day(year.endDate, 1)];
         let terms = this.allSessions.filter((s: any) => s.academicYearId == year.id)
             .sort((a: any, b: any) => day(a.startDate).localeCompare(day(b.startDate)));
-        let i = terms.findIndex((s: any) => s.id == this.filterSessionId);
+        let i = terms.findIndex((s: any) => s.id == sessionId);
         if (i < 0) return null;
         let next = terms[i + 1];
         return [i === 0 ? day(year.startDate) : day(terms[i].startDate), next ? day(next.startDate) : day(year.endDate, 1)];
@@ -293,7 +297,7 @@ export class PaymentsComponent implements OnInit {
 
     filtered = (): Payment[] => {
         let searching = !!this.filterStudentSearch.trim();
-        let days = this.filterDays();
+        let days = this.daysOf(this.filterYearId, this.filterSessionId);
         return this.payments.filter((p) => {
             // The term's payments: those on its invoices, and those made in it - an old balance paid now is money
             // received now. A search looks in every year and term.
@@ -392,15 +396,25 @@ export class PaymentsComponent implements OnInit {
         this.item.studentInvoiceId = null;
         this.studentInvoices = [];
         this.invoicesLoaded = false;
+        this.studentPayments = [];
+        this.showOtherYears = false;
         this.selectedInvoice = null;
         this.itemAllocations = [];
         if (!this.item.studentId) return;
         // Everything the student owes, whatever term it is from, oldest first - and the oldest
         // picked, so arrears are cleared first and a payment is not left unallocated by oversight.
         let studentId = this.item.studentId;
-        this.invoiceSvc.get('/studentInvoices/byStudentId/' + studentId).subscribe({
-            next: (invs) => {
+        // The payments are fetched now rather than taken from the list, which may be older than one just entered elsewhere.
+        forkJoin([
+            this.invoiceSvc.get('/studentInvoices/byStudentId/' + studentId),
+            this.svc.get('/payments/byStudentId/' + studentId)
+        ]).subscribe({
+            next: ([invs, payments]) => {
                 if (this.item.studentId !== studentId) return;
+                this.allStudentInvoices = new Map(invs.map((i) => [+i.id, i]));
+                this.studentPayments = payments
+                    .filter((p) => p.paymentType !== PaymentType.DebitNote && p.approvalStatus === 2)
+                    .sort((a, b) => new Date(b.paymentDate as any).getTime() - new Date(a.paymentDate as any).getTime() || +b.id - +a.id);
                 this.studentInvoices = invs
                     .filter((i) => (i.balance || 0) > 0 && i.status !== InvoiceStatus.Cancelled)
                     .sort((a, b) => new Date(a.invoiceDate as any).getTime() - new Date(b.invoiceDate as any).getTime());
@@ -410,6 +424,40 @@ export class PaymentsComponent implements OnInit {
             },
             error: () => {}
         });
+    };
+
+    // A payment is this year's if it was made in the year picked or is on one of its invoices.
+    private isThisYears = (p: Payment): boolean => {
+        let days = this.daysOf(this.formYearId, null);
+        let paid = formatDate(p.paymentDate as any, 'yyyy-MM-dd', 'en');
+        return (!!days && paid >= days[0] && paid < days[1])
+            || (!!p.studentInvoiceId && this.allStudentInvoices.get(+p.studentInvoiceId)?.academicYearId == this.formYearId);
+    };
+
+    previousPayments = (): Payment[] => this.showOtherYears ? this.studentPayments : this.studentPayments.filter(this.isThisYears);
+
+    otherYearsCount = (): number => this.studentPayments.filter((p) => !this.isThisYears(p)).length;
+
+    // A credit note gives money back.
+    signedAmount = (p: Payment): number => (p.paymentType === PaymentType.CreditNote ? -1 : 1) * (+p.amount! || 0);
+
+    previousTotal = (): number => this.previousPayments().reduce((s, p) => s + this.signedAmount(p), 0);
+
+    // The term a payment's invoice is for; an opening balance is from before the system was used.
+    paidFor = (p: Payment): string => {
+        let inv = p.studentInvoiceId ? this.allStudentInvoices.get(+p.studentInvoiceId) : null;
+        if (!inv) return 'Unallocated';
+        return inv.sessionName ? `${inv.sessionName} ${inv.academicYearName}` : (inv.invoiceNumber || '').startsWith('OB-') ? 'Opening balance' : inv.academicYearName || '';
+    };
+
+    formYearName = (): string => this.academicYears.find((y: any) => y.id == this.formYearId)?.name || '';
+
+    // What is owed on invoices of years before the one picked.
+    owedBefore = (): number => {
+        let start = this.daysOf(this.formYearId, null)?.[0];
+        return !start ? 0 : this.studentInvoices
+            .filter((i) => i.academicYearId != this.formYearId && formatDate(i.invoiceDate as any, 'yyyy-MM-dd', 'en') < start!)
+            .reduce((s, i) => s + (+i.balance! || 0), 0);
     };
 
     totalOwed = (): number => this.studentInvoices.reduce((s, i) => s + (+i.balance! || 0), 0);

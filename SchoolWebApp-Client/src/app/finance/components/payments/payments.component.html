@@ -56,7 +56,9 @@
                             <div class="d-flex justify-content-between">
                                 <h6 class="text-success mb-2"><i class="fas fa-money-bill-wave me-1"></i> Payment Details</h6>
                                 <small *ngIf="item.studentId && invoicesLoaded">
-                                    <span *ngIf="studentInvoices.length; else nothingOwed">Owes <b class="text-danger">{{ totalOwed() | number:'1.2-2' }}</b> on {{ studentInvoices.length }} invoice{{ studentInvoices.length === 1 ? '' : 's' }}</span>
+                                    <span *ngIf="studentInvoices.length; else nothingOwed"><ng-container *ngIf="owedBefore()">Previous years: <b>{{ owedBefore() | number:'1.2-2' }}</b> <span class="mx-1">|</span>
+                                        {{ formYearName() }}: <b>{{ (totalOwed() - owedBefore()) | number:'1.2-2' }}</b> <span class="mx-1">|</span></ng-container>
+                                        Total owed: <b class="text-danger">{{ totalOwed() | number:'1.2-2' }}</b></span>
                                     <ng-template #nothingOwed><span class="text-muted">No unpaid invoices</span></ng-template>
                                 </small>
                             </div>
@@ -140,6 +142,47 @@
                             </table>
                             <small class="text-muted" *ngIf="apportionMode === 'manual'"><i class="fas fa-info-circle"></i> Total allocated must equal the payment amount ({{ item.amount | number:'1.2-2' }}).</small>
                             <small class="text-muted" *ngIf="apportionMode === 'auto'"><i class="fas fa-info-circle"></i> Auto-allocated by fee category rank (lowest rank = highest priority).</small>
+                        </div>
+
+                        <!-- What the student has paid before, so a payment is not entered twice -->
+                        <div class="border border-secondary rounded p-2 mt-2" *ngIf="item.studentId && invoicesLoaded">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="text-secondary mb-2"><i class="fas fa-history me-1"></i> Previous Payments{{ showOtherYears ? '' : ' - ' + formYearName() }}
+                                    <span class="badge bg-secondary ms-1">{{ previousPayments().length }}</span></h6>
+                                <small *ngIf="otherYearsCount()"><a role="button" class="text-primary" (click)="showOtherYears = !showOtherYears">{{ showOtherYears ? 'Show only ' + formYearName() : 'Show other years (' + otherYearsCount() + ')' }}</a></small>
+                            </div>
+                            <div style="max-height: 190px; overflow-y: auto;" *ngIf="previousPayments().length; else nothingPaid">
+                                <table class="table table-sm table-striped mb-0" style="font-size: 0.85rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Receipt #</th>
+                                            <th>Date</th>
+                                            <th>Paid for</th>
+                                            <th>Method</th>
+                                            <th>Reference</th>
+                                            <th class="text-end">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let p of previousPayments()">
+                                            <td>{{ p.receiptNumber }} <span class="badge bg-warning text-dark" *ngIf="p.paymentType === 1">Credit note</span>
+                                                <span class="badge bg-info" *ngIf="p.sponsorPaymentId" [title]="p.sponsorName || ''">Sponsor</span></td>
+                                            <td class="text-nowrap">{{ p.paymentDate | date:'d MMM y' }}</td>
+                                            <td>{{ paidFor(p) }}</td>
+                                            <td>{{ getMethodLabel(p.paymentMethod) }}</td>
+                                            <td>{{ p.transactionReference || '-' }}</td>
+                                            <td class="text-end">{{ signedAmount(p) | number:'1.2-2' }}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="table-warning fw-bold">
+                                            <td colspan="5" class="text-end">Total paid</td>
+                                            <td class="text-end">{{ previousTotal() | number:'1.2-2' }}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <ng-template #nothingPaid><small class="text-muted">No payments in {{ formYearName() }} yet.</small></ng-template>
                         </div>
                     </div>
                     <div class="modal-footer py-1">
