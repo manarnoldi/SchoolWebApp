@@ -599,7 +599,11 @@ namespace SchoolWebApp.API.Controllers.Finance
                 includeProperties: "StudentInvoice,BankAccount,SponsorPayment.Sponsor,Allocations")).ToList();
             var invoices = allInvoices.Where(i => Within(i.InvoiceDate)).ToList();
             var payments = allPayments.Where(p => Within(p.PaymentDate)).ToList();
-            var broughtForward = allInvoices.Where(i => Before(i.InvoiceDate)).Sum(i => i.TotalAmount - i.DiscountAmount)
+            // An approved debit note is part of its invoice's total; here it is a line of its own, on its own date, so
+            // the invoice is taken without it.
+            var noted = FeesOwedBreakdown.DebitNotesByInvoice(allPayments);
+            decimal Charged(StudentInvoice i) => i.TotalAmount - noted.GetValueOrDefault(i.Id);
+            var broughtForward = allInvoices.Where(i => Before(i.InvoiceDate)).Sum(i => Charged(i) - i.DiscountAmount)
                 - allPayments.Where(p => Before(p.PaymentDate)).Sum(p => p.PaymentType == PaymentType.Receipt ? p.Amount : -p.Amount);
 
             // Build transaction list: invoices = debit, payments = credit, credit notes = debit, debit notes = debit
@@ -617,7 +621,7 @@ namespace SchoolWebApp.API.Controllers.Finance
                 notes.AddRange(inv.Items.Where(it => it.SponsoredAmount > 0).GroupBy(it => it.Sponsorship?.Sponsor?.Name ?? "a sponsor")
                     .Select(g => $"{g.Sum(it => it.SponsoredAmount):N0} pledged by {g.Key}"));
                 if (notes.Count > 0) itemDesc += $" ({string.Join("; ", notes)})";
-                transactions.Add((inv.InvoiceDate, "Invoice", inv.InvoiceNumber, itemDesc, inv.TotalAmount, 0m, inv.CreatedBy, null, "invoice", inv.Id));
+                transactions.Add((inv.InvoiceDate, "Invoice", inv.InvoiceNumber, itemDesc, Charged(inv), 0m, inv.CreatedBy, null, "invoice", inv.Id));
             }
 
             foreach (var p in payments)

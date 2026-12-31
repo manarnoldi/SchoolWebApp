@@ -74,6 +74,21 @@ namespace SchoolWebApp.UnitTest
         }
 
         [Fact]
+        public void A_debit_note_is_owed_with_its_invoice_and_cleared_by_what_is_paid_beyond_the_lines()
+        {
+            var note = Pay(PaymentType.DebitNote, new DateTime(2027, 1, 9), 1000, 2);
+            Assert.Equal("Term 1 2027=17500", Text(FeesOwedBreakdown.Of(new[] { Term1() }, new[] { note }, null, 17500)));
+            Assert.Equal("Term 1 2027=16500", Text(FeesOwedBreakdown.Of(new[] { Term1() }, new[] { note }, new DateTime(2027, 1, 9), 16500)));
+            var full = Pay(PaymentType.Receipt, new DateTime(2027, 1, 10), 17500, 2, (5, 10500), (6, 6000));
+            Assert.Equal("Term 1 2027=0", Text(FeesOwedBreakdown.Of(new[] { Term1() }, new[] { note, full }, null, 0)));
+        }
+
+        [Fact]
+        public void A_debit_note_on_an_opening_balance_shows_on_its_own() =>
+            Assert.Equal("2025=119150; Term 1 2026=17900; Term 2 2026=23900; Term 3 2026=23900; Other charges and adjustments=1000",
+                Text(FeesOwedBreakdown.Of(new[] { Opening() }, new[] { Pay(PaymentType.DebitNote, new DateTime(2027, 1, 9), 1000, 1) }, null, 185850)));
+
+        [Fact]
         public void A_credit_note_puts_the_payment_back_on_the_lines_it_had_paid()
         {
             var pay = new[]

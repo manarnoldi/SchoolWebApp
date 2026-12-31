@@ -274,8 +274,10 @@ namespace SchoolWebApp.API.Controllers.Finance
             }
             await _unitOfWork.SaveChangesAsync();
 
-            // Recalculate total
-            existing.TotalAmount = model.Items.Sum(i => i.Amount - i.Discount);
+            // Recalculate total: the lines, and any debit notes approved on the invoice (they are not lines)
+            var debitNotes = await _unitOfWork.Payments.Find(p => p.StudentInvoiceId == existing.Id
+                && p.PaymentType == PaymentType.DebitNote && p.ApprovalStatus == PaymentApprovalStatus.Approved);
+            existing.TotalAmount = model.Items.Sum(i => i.Amount - i.Discount) + debitNotes.Sum(p => p.Amount);
             existing.Description = model.Description ?? existing.Description;
             var balance = existing.TotalAmount - existing.PaidAmount - existing.DiscountAmount;
             if (balance <= 0 && existing.PaidAmount > 0) existing.Status = InvoiceStatus.Paid;

@@ -17,6 +17,11 @@ namespace SchoolWebApp.API.Services
 
         public sealed record Line(string Label, decimal Amount);
 
+        /// <summary>Approved debit notes by the invoice they were added to.</summary>
+        public static Dictionary<int, decimal> DebitNotesByInvoice(IEnumerable<Payment> approved) =>
+            approved.Where(p => p.PaymentType == PaymentType.DebitNote && p.StudentInvoiceId != null)
+                .GroupBy(p => p.StudentInvoiceId!.Value).ToDictionary(g => g.Key, g => g.Sum(p => p.Amount));
+
         /// <param name="invoices">The student's invoices (not cancelled), with items, their fee categories, year and term.</param>
         /// <param name="payments">The student's approved payments and notes, with their allocations.</param>
         /// <param name="before">Only what happened before this day; null for everything.</param>
@@ -27,6 +32,8 @@ namespace SchoolWebApp.API.Services
             var counted = payments.Where(p => Counts(p.PaymentDate)).ToList();
             var paid = counted.Where(p => p.PaymentType == PaymentType.Receipt).SelectMany(p => p.Allocations)
                 .GroupBy(a => a.StudentInvoiceItemId).ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
+
+            var debitNotes = DebitNotesByInvoice(counted);
 
             var rows = new List<(string Label, DateTime Date, int Rank, decimal Owed)>();
             foreach (var inv in invoices.Where(i => Counts(i.InvoiceDate)))
@@ -41,6 +48,16 @@ namespace SchoolWebApp.API.Services
                     if (invoicePaid > 0) itemPaid -= returned * itemPaid / invoicePaid;
                     rows.Add((LabelOf(inv, it), inv.InvoiceDate, it.FeeCategory?.Rank ?? 0, it.Amount - it.Discount - itemPaid));
                 }
+
+                // A debit note is owed with its invoice's term. Receipts are matched to the invoice's lines, so what
+                // they paid beyond those lines has gone to the note.
+                if (debitNotes.TryGetValue(inv.Id, out var note))
+                {
+                    var beyondLines = counted.Where(p => p.PaymentType == PaymentType.Receipt && p.StudentInvoiceId == inv.Id)
+                        .Sum(p => p.Amount - p.Allocations.Sum(a => a.Amount));
+                    var labels = inv.Items.Select(it => LabelOf(inv, it)).Distinct().ToList();
+                    rows.Add((labels.Count == 1 ? labels[0] : Other, inv.InvoiceDate, int.MaxValue, note - Math.Clamp(beyondLines, 0, note)));
+                }
             }
 
             var lines = rows.GroupBy(r => r.Label)
@@ -48,7 +65,13 @@ namespace SchoolWebApp.API.Services
                 .OrderBy(g => g.Date).ThenBy(g => g.Rank)
                 .Select(g => g.Line).ToList();
             var rest = Math.Round(balance - lines.Sum(l => l.Amount), 2);
-            if (rest != 0) lines.Add(new Line(rest < 0 ? PaidAhead : Other, rest));
+            if (rest != 0)
+            {
+                var label = rest < 0 ? PaidAhead : Other;
+                var same = lines.FirstOrDefault(l => l.Label == label);
+                if (same != null) lines[lines.IndexOf(same)] = same with { Amount = same.Amount + rest };
+                else lines.Add(new Line(label, rest));
+            }
             return lines;
         }
 
